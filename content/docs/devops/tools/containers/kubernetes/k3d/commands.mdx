@@ -1,0 +1,19 @@
+---
+title: "Команды"
+---
+
+## Создание registry
+
+Это создаст Docker-контейнер с локальным registry, доступным с хоста по `localhost:5000`.
+
+Называться он будет `k3d-myregistry`
+
+```bash
+k3d registry create myregistry --port 5000
+```
+
+Создазст registry с названием `k3d-registry`:
+
+```bash
+k3d registry create registry --port 5000
+```
