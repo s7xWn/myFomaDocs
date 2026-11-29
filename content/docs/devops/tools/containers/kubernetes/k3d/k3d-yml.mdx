@@ -1,0 +1,52 @@
+---
+title: "k3d.yml"
+---
+
+`k3d.yml` не обязателен. Можно создавать Kubernetes-кластеры через командную строку.
+
+Но конфигурационный файл полезен, если хочешь заранее описать параметры кластера и воспроизводить его создание.
+
+```yml
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+
+metadata:
+  name: mycluster
+
+servers: 1
+agents: 2
+
+ports:
+  - port: 8080:80
+    nodeFilters:
+      - loadbalancer
+
+options:
+  k3d:
+    wait: true
+    timeout: "60s"
+```
+
+<div className="hr-decor">✦</div>
+
+## `servers` - управляющая нода
+
+```yml
+servers: 1
+```
+
+<div className="hr-decor">✦</div>
+
+## `agents` - рабочие ноды
+
+```yml
+agents: 2
+```
+
+<div className="hr-decor">✦</div>
+
+## `ports` - проброс портов
+
+### `port`
+
+### `nodeFilters`
