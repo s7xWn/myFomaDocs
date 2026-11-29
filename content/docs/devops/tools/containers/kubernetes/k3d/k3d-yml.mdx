@@ -29,13 +29,25 @@ options:
 
 <div className="hr-decor">✦</div>
 
+## `metadata`
+
+### `name`
+
+<div className="hr-decor">✦</div>
+
 ## `servers` - управляющая нода
 
 ```yml
 servers: 1
 ```
 
-<div className="hr-decor">✦</div>
+<Callout title='' type='tip'>
+
+Для высокой доступности в продакшене обычно: 3
+
+</Callout>
+
+<hr />
 
 ## `agents` - рабочие ноды
 
@@ -45,8 +57,75 @@ agents: 2
 
 <div className="hr-decor">✦</div>
 
+## `kubeAPI`
+
+```yml
+kubeAPI:
+  host: "localhost"
+  hostIP: "127.0.0.1"
+  hostPort: "6445
+```
+
+### `host`
+
+Имя хоста, через который доступен Kubernetes API
+
+```yml
+host: "localhost"
+```
+
+### `hostIP`
+
+IP-адрес, на котором публикуется API
+
+```yml
+hostIP: "127.0.0.1"
+```
+
+### `hostPort`
+
+Порт Kubernetes API на хостовой машине
+
+```yml
+hostPort: "6445
+```
+
+<div className="hr-decor">✦</div>
+
 ## `ports` - проброс портов
 
 ### `port`
 
 ### `nodeFilters`
+
+<div className="hr-decor">✦</div>
+
+## `registries`
+
+Это раздел конфигурации k3d, отвечающий за работу с Docker Registry.
+
+Через него можно указать, какие Docker Registry будут доступны Kubernetes-кластеру.
+
+Например:
+
+- Docker Hub;
+- GitLab Container Registry;
+- Harbor;
+- собственный локальный Registry.
+
+```yml
+registries:
+```
+
+### `use`
+
+Список Registry, которые k3d должен подключить к создаваемому кластеру.
+
+```yml
+registries:
+  use:
+    - k3d-registry:12345
+```
+
+- `k3d-registry` Имя хоста (hostname)
+- `12345` Порт Registry
