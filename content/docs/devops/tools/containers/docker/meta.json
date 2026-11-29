@@ -1,3 +1,10 @@
 {
-  "pages": ["commands", "dockerfile", "registry", "docker-desktop", "scratch"]
+  "pages": [
+    "commands",
+    "dockerfile",
+    "docker-compose",
+    "registry",
+    "docker-desktop",
+    "scratch"
+  ]
 }

@@ -1,0 +1,159 @@
+---
+title: "Docker Compose"
+---
+
+Docker Compose — инструкция, как запустить и связать контейнеры, которые нужны приложению.
+
+<div className="hr-decor">✦</div>
+
+## `services` - список сервисов (контейнеров), которые нужно запускать
+
+Каждый сервис — отдельная логическая часть инфраструктуры. Обычно он запускается в отдельном контейнере.
+
+```yaml
+services:
+  app_name:
+```
+
+<hr />
+
+### `build` - собрать образ из Dockerfile
+
+Указывает, где находится Dockerfile, по которому необходимо собрать образ.
+
+```yaml
+services:
+  app_name:
+    build: <path>
+```
+
+```yaml
+services:
+  app_name:
+    build:
+      context: .
+      dockerfile: Dockerfile
+```
+
+### `image`- использовать готовый образ
+
+```yaml
+services:
+  app_name:
+    image: <image>:<tag>
+```
+
+<hr />
+
+### `container_name` - задать имя контейнера
+
+```yaml
+services:
+  app_name:
+    container_name: <name>
+```
+
+<hr />
+
+### `ports` - проброс портов хоста в контейнер
+
+```yaml
+services:
+  app_name:
+    ports:
+      - "<HOST_PORT>:<CONTAINER_PORT>"
+```
+
+<hr />
+
+### `volumes` - подключить файлы или постоянное хранилище
+
+Используются для хранения данных и подключения файлов.
+
+#### Bind mount — подключение локальной директории
+
+```yaml
+services:
+  app_name:
+    volumes:
+      - <HOST_DIR>:<CONTAINER_DIR>
+```
+
+#### Named volume — постоянное хранилище Docker
+
+```yaml
+services:
+  app_name:
+    volumes:
+      - data_name:/var/lib/postgresql/data
+```
+
+В конце файла нужно объявить том:
+
+```yaml
+volumes:
+  db_data:
+```
+
+<hr />
+
+### `environment` - передать переменные окружения
+
+```yaml
+services:
+  app_name:
+    environment:
+      ENV_VAR: value
+```
+
+<hr />
+
+### `env_file` - загрузить переменные из файла
+
+```yaml
+services:
+  app_name:
+    env_file: .env
+```
+
+<hr />
+
+### `depends_on` - указать зависимость от другого сервиса
+
+```yaml
+services:
+  app:
+    depends_on:
+      - db
+
+  db:
+    image: postgres:16
+```
+
+<Callout title='' type='warn'>
+
+`depends_on` сам по себе не гарантирует, что база уже готова принимать запросы.
+Он управляет порядком запуска, но для ожидания готовности используют `healthcheck` и условие `service_healthy`.
+
+</Callout>
+
+<hr />
+
+### `restart` - политика перезапуска контейнера
+
+```yaml
+services:
+  app_name:
+    restart: <value>
+```
+
+Основные варианты:
+
+| Значение         | Поведение                                           |
+| ---------------- | --------------------------------------------------- |
+| `no`             | Не перезапускать автоматически (по умолчанию)       |
+| `always`         | Перезапускать всегда                                |
+| `on-failure`     | Перезапускать при ошибке                            |
+| `unless-stopped` | Перезапускать, пока контейнер не остановлен вручную |
+
+<div className="hr-decor">✦</div>
