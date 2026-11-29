@@ -10,6 +10,8 @@
     "add",
     "diff",
     "commit",
-    "---Ветки/Branches---"
+    "---Ветки/Branches---",
+    "---Репозиторий---",
+    "remote"
   ]
 }
