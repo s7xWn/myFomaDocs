@@ -1,5 +1,6 @@
 {
   "pages": [
+    "commands-kubectl",
     "manifests",
     "probe",
     "kubernetes-service",

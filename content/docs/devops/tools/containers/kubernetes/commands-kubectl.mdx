@@ -1,0 +1,269 @@
+---
+title: "Команды / kubectl"
+---
+
+`kubectl` — это консольная утилита для управления Kubernetes.
+
+<div className="hr-decor">✦</div>
+
+## Установка
+
+### Windows (Winget)
+
+```bash
+winget install -e --id Kubernetes.kubectl
+```
+
+<div className="hr-decor">✦</div>
+
+## Информация о кластере
+
+```bash
+# Информация о Kubernetes-кластере
+kubectl cluster-info
+
+# Список узлов (серверов)
+kubectl get nodes
+
+# Подробная информация об узлах
+kubectl describe nodes
+
+# Текущий контекст
+kubectl config current-context
+
+# Список доступных контекстов
+kubectl config get-contexts
+
+# Переключение контекста
+kubectl config use-context CONTEXT_NAME
+```
+
+## Pods
+
+```bash
+# Список Pod
+kubectl get pods
+
+# Pod во всех namespaces
+kubectl get pods -A
+
+# Подробная информация о Pod
+kubectl describe pod POD_NAME
+
+# Логи Pod
+kubectl logs POD_NAME
+
+# Логи в режиме реального времени
+kubectl logs -f POD_NAME
+
+# Логи предыдущего контейнера
+kubectl logs POD_NAME --previous
+
+# Выполнение команды внутри Pod
+kubectl exec -it POD_NAME -- /bin/sh
+
+# Удаление Pod
+kubectl delete pod POD_NAME
+
+# Подробный вывод с IP и Node
+kubectl get pods -o wide
+
+# Обновление списка Pod в реальном времени
+kubectl get pods -w
+```
+
+## Deployments
+
+```bash
+# Список Deployments
+kubectl get deployments
+
+# Подробная информация
+kubectl describe deployment DEPLOYMENT_NAME
+
+# Создание Deployment
+kubectl create deployment nginx --image=nginx
+
+# Масштабирование приложения
+kubectl scale deployment nginx --replicas=3
+
+# Обновление образа контейнера
+kubectl set image deployment/nginx nginx=nginx:1.27
+
+# Проверка статуса Deployment
+kubectl rollout status deployment/nginx
+
+# История обновлений
+kubectl rollout history deployment/nginx
+
+# Откат последнего обновления
+kubectl rollout undo deployment/nginx
+
+# Удаление Deployment
+kubectl delete deployment nginx
+```
+
+## Services
+
+```bash
+# Список Services
+kubectl get services
+
+# Краткая команда
+kubectl get svc
+
+# Подробная информация
+kubectl describe service SERVICE_NAME
+
+# Создание Service
+kubectl expose deployment nginx --port=80 --type=NodePort
+
+# Удаление Service
+kubectl delete service SERVICE_NAME
+```
+
+## Namespaces
+
+```bash
+# Список namespaces
+kubectl get namespaces
+
+# Создание namespace
+kubectl create namespace development
+
+# Удаление namespace
+kubectl delete namespace development
+
+# Получение Pod в конкретном namespace
+kubectl get pods -n development
+
+# Работа во всех namespaces
+kubectl get pods -A
+
+# Установка namespace по умолчанию для контекста
+kubectl config set-context --current --namespace=development
+```
+
+## ConfigMaps и Secrets
+
+```bash
+# Список ConfigMaps
+kubectl get configmaps
+
+# Создание ConfigMap
+kubectl create configmap app-config --from-literal=ENV=production
+
+# Просмотр ConfigMap
+kubectl describe configmap app-config
+
+# Список Secrets
+kubectl get secrets
+
+# Создание Secret
+kubectl create secret generic db-secret --from-literal=password=123456
+
+# Просмотр Secret
+kubectl describe secret db-secret
+```
+
+> Важно: не используй реальные пароли в командной строке и истории терминала. Для production используй безопасное управление секретами.
+
+## YAML-файлы
+
+```bash
+# Применение YAML-конфигурации
+kubectl apply -f deployment.yaml
+
+# Применение всех YAML-файлов из директории
+kubectl apply -f ./k8s/
+
+# Удаление ресурсов из YAML
+kubectl delete -f deployment.yaml
+
+# Проверка YAML без применения
+kubectl apply --dry-run=client -f deployment.yaml
+
+# Просмотр конфигурации ресурса в YAML
+kubectl get deployment nginx -o yaml
+
+# Экспорт ресурса в YAML
+kubectl get deployment nginx -o yaml > deployment.yaml
+```
+
+## Диагностика и отладка
+
+```bash
+# События Kubernetes
+kubectl get events
+
+# События в конкретном namespace
+kubectl get events -n default
+
+# События с сортировкой по времени
+kubectl get events --sort-by=.metadata.creationTimestamp
+
+# Использование ресурсов узлов
+kubectl top nodes
+
+# Использование ресурсов Pod
+kubectl top pods
+
+# Информация о конкретном Pod
+kubectl describe pod POD_NAME
+
+# Проверка доступных API
+kubectl api-resources
+
+# Версия kubectl и Kubernetes
+kubectl version
+```
+
+## Работа с контейнерами
+
+```bash
+# Подключение к контейнеру
+kubectl exec -it POD_NAME -- /bin/bash
+
+# Выполнение команды внутри контейнера
+kubectl exec POD_NAME -- ls /
+
+# Если в Pod несколько контейнеров
+kubectl exec -it POD_NAME -c CONTAINER_NAME -- /bin/sh
+
+# Просмотр логов конкретного контейнера
+kubectl logs POD_NAME -c CONTAINER_NAME
+```
+
+## 1Полезные сокращения
+
+| Полная команда            | Сокращение           |
+| ------------------------- | -------------------- |
+| `kubectl get pods`        | `kubectl get po`     |
+| `kubectl get services`    | `kubectl get svc`    |
+| `kubectl get deployments` | `kubectl get deploy` |
+| `kubectl get namespaces`  | `kubectl get ns`     |
+| `kubectl get nodes`       | `kubectl get no`     |
+| `kubectl get configmaps`  | `kubectl get cm`     |
+
+## Самые полезные команды на каждый день
+
+```bash
+kubectl get pods -A
+kubectl get nodes
+kubectl get deployments
+kubectl get svc
+kubectl get events
+kubectl logs -f POD_NAME
+kubectl describe pod POD_NAME
+kubectl exec -it POD_NAME -- /bin/sh
+kubectl apply -f deployment.yaml
+kubectl delete pod POD_NAME
+```
+
+---
+
+## Полезные ссылки
+
+- Kubernetes Documentation: https://kubernetes.io/docs/
+- kubectl Cheat Sheet: https://kubernetes.io/docs/reference/kubectl/cheatsheet/
+- kubectl Reference: https://kubernetes.io/docs/reference/kubectl/
