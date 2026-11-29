@@ -4,6 +4,15 @@ title: "Команды / kubectl"
 
 `kubectl` — это консольная утилита для управления Kubernetes.
 
+В реальной инфраструктуре `kubectl` чаще всего запускается в одном из следующих мест.
+
+1. DevOps-инженер или SRE запускает `kubectl` со своего ноутбука, подключаясь к кластеру через VPN или защищённую сеть.
+2. Bastion host (Jump host). Инженер подключается по SSH к Bastion-серверу, и уже там запускает `kubectl`. Этот сервер имеет доступ к Kubernetes API Server.
+3. CI/CD Runner. GitLab Runner, Jenkins, GitHub Actions Runner и другие CI/CD-системы запускают `kubectl` для деплоя приложения.
+4. Отдельный management server. Иногда в инфраструктуре есть отдельная Linux-машина, где установлены инструменты управления кластером, в том числе `kubectl`, Helm и другие.
+
+Подключение именно к Kubernetes-кластеру в целом, а не к конкретной Master или Worker Node.
+
 <div className="hr-decor">✦</div>
 
 ## Установка
@@ -22,9 +31,6 @@ winget install -e --id Kubernetes.kubectl
 # Информация о Kubernetes-кластере
 kubectl cluster-info
 
-# Список узлов (серверов)
-kubectl get nodes
-
 # Подробная информация об узлах
 kubectl describe nodes
 
@@ -37,6 +43,18 @@ kubectl config get-contexts
 # Переключение контекста
 kubectl config use-context CONTEXT_NAME
 ```
+
+```bash
+# Список узлов (серверов)
+kubectl get nodes
+```
+
+Происходит следующее:
+
+1. `kubectl` читает `~/.kube/config`.
+2. Находит адрес API Server кластера.
+3. Подключается к нему по HTTPS.
+4. API Server возвращает информацию обо всех нодах кластера.
 
 ## Pods
 
