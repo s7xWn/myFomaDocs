@@ -11,17 +11,23 @@
     "packages",
     "std-libs",
     "garbage-collector",
+
     "--- ---",
+
     "project-struct",
     "project-architecture",
     "makefile",
+    "sse",
+
     "--- ---",
+
     "literature",
     "roadmap",
     "go-build",
     "vendor",
     "main-sync",
     "...",
+
     "---[Blocks]Доп. библиотеки---",
     "...libs"
   ]

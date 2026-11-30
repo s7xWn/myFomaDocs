@@ -1,0 +1,62 @@
+---
+title: "SSE"
+---
+
+SSE (Server-Sent Events) — это технология веб-разработки, которая позволяет серверу отправлять данные клиенту (например, браузеру) в режиме реального времени через обычное HTTP-соединение.
+
+Проще говоря: сервер сам отправляет обновления клиенту, как только они появляются, без необходимости постоянно делать запросы.
+
+<details>
+  <summary>Пример</summary>
+
+```go
+package main
+
+import (
+    "fmt"
+    "log"
+    "net/http"
+    "time"
+)
+
+func eventsHandler(w http.ResponseWriter, r *http.Request) {
+    // SSE headers
+    w.Header().Set("Content-Type", "text/event-stream")
+    w.Header().Set("Cache-Control", "no-cache")
+    w.Header().Set("Connection", "keep-alive")
+    w.Header().Set("Access-Control-Allow-Origin", "*")
+
+    // Проверяем поддержку streaming
+    flusher, ok := w.(http.Flusher)
+    if !ok {
+        http.Error(w, "Streaming unsupported", http.StatusInternalServerError)
+        return
+    }
+
+    ticker := time.NewTicker(time.Second)
+    defer ticker.Stop()
+
+    for {
+        select {
+        case <-r.Context().Done():
+            log.Println("Client disconnected")
+            return
+
+        case t := <-ticker.C:
+            fmt.Fprintf(w, "data: Current time: %s\n\n",
+                t.Format(time.RFC3339))
+
+            flusher.Flush()
+        }
+    }
+}
+
+func main() {
+    http.HandleFunc("/events", eventsHandler)
+
+    log.Println("Server started on :8080")
+    log.Fatal(http.ListenAndServe(":8080", nil))
+}
+```
+
+</details>
