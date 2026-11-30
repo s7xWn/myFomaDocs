@@ -22,13 +22,18 @@
     "--- ---",
 
     "literature",
-    "roadmap",
+
     "go-build",
     "vendor",
     "main-sync",
     "...",
 
     "---[Blocks]Доп. библиотеки---",
-    "...libs"
+    "...libs",
+
+    "--- ---",
+
+    "roadmap",
+    "links"
   ]
 }
