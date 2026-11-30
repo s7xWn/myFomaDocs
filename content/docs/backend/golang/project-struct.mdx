@@ -12,13 +12,24 @@ title: "Структура проекта"
 - Экспортируемые идентификаторы — `PascalCase`.
 - Неэкспортируемые идентификаторы — `camelCase`.
 
+<div className="hr-decor">✦</div>
+
+## Каркас
+
 ```
 myapp/
 ├── cmd/
-│   └── app/
+│   └── app/                     # (или api/, server/)
 │       └── main.go              # Точка входа приложения
 │
 ├── internal/                    # Ограничения импорта Go-пакетов за пределами определённой области проекта
+│   ├── app/          # инициализация, DI, запуск серверов
+│   ├── config/
+│   ├── domain/       # сущности и бизнес-правила (модели)
+│   ├── service/      # (или usecase/) бизнес-логика
+│   ├── repository/   # (или storage/) Postgres, Redis, Kafka
+│   ├── transport/    # grpc/, http/, consumer/ (handlers)
+│   └── client/       # клиенты к другим сервисам
 │
 ├── migrations/
 │   ├── 001_create_users.up.sql
@@ -27,7 +38,7 @@ myapp/
 ├── api/
 │   └── openapi.yaml
 │
-├── pkg/                          # Публичные переиспользуемые пакеты
+├── pkg/                          # Публичные переиспользуемые пакеты, редко и только то, что реально шарится
 │
 ├── configs/
 │   └── config.yaml
@@ -49,8 +60,6 @@ myapp/
 ├── go.sum
 └── README.md
 ```
-
-- `myapp/cmd/app` - обычно разные названия: app, api, server
 
 <div className="hr-decor">✦</div>
 
@@ -76,3 +85,7 @@ file_test.go
   - Требуется импортировать тестируемый пакет.
 
 <div className="hr-decor">✦</div>
+
+## Ссылки
+
+- Хорошие референсы: [golang-standards/project-layout](https://github.com/golang-standards/project-layout) (не официальный, но широко используемый ориентир), примеры из курса Route256 и разборы в блогах Ozon Tech / Avito Tech.
