@@ -1,0 +1,64 @@
+---
+title: "SSE"
+---
+
+SSE (Server-Sent Events) — это технология веб-разработки, которая позволяет серверу отправлять данные клиенту (например, браузеру) в режиме реального времени через обычное HTTP-соединение.
+
+Проще говоря: сервер сам отправляет обновления клиенту, как только они появляются, без необходимости постоянно делать запросы.
+
+<div className="hr-decor">✦</div>
+
+## `EventSource`
+
+EventSource в React — это встроенный браузерный API для работы с Server-Sent Events (SSE). Он позволяет серверу отправлять данные клиенту в режиме реального времени через одно HTTP-соединение.
+
+В React его обычно используют для:
+
+- получения уведомлений;
+- отображения статуса выполнения задач;
+- обновления данных в реальном времени;
+- получения логов;
+- отслеживания прогресса загрузки или обработки файлов.
+
+<details>
+  <summary>Пример</summary>
+
+```tsx
+import { useEffect, useState } from "react";
+
+function App() {
+  const [messages, setMessages] = useState([]);
+
+  useEffect(() => {
+    const eventSource = new EventSource("http://localhost:3000/events");
+
+    eventSource.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+
+      setMessages((prev) => [...prev, data]);
+    };
+
+    eventSource.onerror = (error) => {
+      console.error("SSE error:", error);
+    };
+
+    return () => {
+      eventSource.close();
+    };
+  }, []);
+
+  return (
+    <div>
+      <h1>Messages</h1>
+
+      {messages.map((message, index) => (
+        <div key={index}>{message.text}</div>
+      ))}
+    </div>
+  );
+}
+
+export default App;
+```
+
+</details>

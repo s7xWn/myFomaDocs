@@ -2,9 +2,16 @@
   "pages": [
     "component",
     "hooks",
+
     "--- ---",
+
+    "sse",
+
+    "--- ---",
+
     "patterns",
     "auth",
+
     "---[Blocks]Доп. библиотеки---",
     "routers",
     "state-managers",
