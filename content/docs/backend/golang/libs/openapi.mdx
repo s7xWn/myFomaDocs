@@ -1,0 +1,78 @@
+---
+title: "OpenAPI"
+---
+
+OpenAPI - это машиночитаемый контракт HTTP API.
+Он описывает, какие запросы клиент может отправить и какие ответы сервер обещает вернуть.
+
+Контракт обычно хранят в YAML или JSON. Swagger UI читает этот документ и показывает интерактивную документацию в браузере.
+
+<details>
+  <summary>Пример</summary>
+
+GET `/users/42` возвращает `200` с JSON-объектом пользователя, а если пользователя нет — `404`.
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## OpenAPI в Go-проекте
+
+```
+app/
+├── api/
+│   └── openapi.yaml           # HTTP-контракт
+├── cmd/server/
+│   └── main.go                # запуск HTTP-сервера
+├── internal/
+│   ├── httpapi/
+│   │   ├── generate.go        # команда генерации
+│   │   ├── oapi-codegen.yaml  # настройки генератора
+│   │   ├── api.gen.go         # сгенерированные типы и HTTP-обвязка
+│   │   └── handler.go        # твоя реализация HTTP-обработчиков
+│   └── users/
+│       └── service.go        # логика работы с пользователями
+└── go.mod
+```
+
+<div className="hr-decor">✦</div>
+
+## Контракт
+
+```yaml
+openapi: 3.0.4
+info:
+  title: Users API
+  version: 1.0.0
+
+paths:
+  /users/{id}:
+    get:
+      operationId: getUser
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Пользователь найден
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "404":
+          description: Пользователь не найден
+
+components:
+  schemas:
+    User:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+```
