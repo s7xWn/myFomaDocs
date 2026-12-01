@@ -16,6 +16,7 @@
 
     "project-struct",
     "project-architecture",
+    "app-startup",
     "makefile",
     "sse",
 
