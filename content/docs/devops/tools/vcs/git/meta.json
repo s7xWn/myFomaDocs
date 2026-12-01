@@ -2,16 +2,21 @@
   "pages": [
     "files",
     "config",
+    "log",
+    "--- Создание ---",
     "init",
     "clone",
-    "log",
-    "---Commits---",
+    "--- Коммиты / Commits---",
+    "...commits",
     "status",
-    "add",
     "diff",
-    "commit",
-    "---Ветки/Branches---",
-    "---Репозиторий---",
-    "remote"
+    "--- Ветки / Branches ---",
+    "...branches",
+    "--- Тэги / Tags ---",
+    "...tags",
+    "--- Удал. репо / Remote repo ---",
+    "...remote-repo",
+    "--- Bundle ---",
+    "...bundle"
   ]
 }

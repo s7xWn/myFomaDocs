@@ -1,0 +1,47 @@
+---
+title: "tag"
+---
+
+```bash
+git tag
+```
+
+<div className="hr-decor">✦</div>
+
+## Создать тег
+
+```bash
+git tag v1.0
+```
+
+<hr />
+
+### `-a v0.0 -m ""` - Создать аннотированный тег
+
+```bash
+git tag -a v1.0 -m "релиз"
+```
+
+<hr />
+
+### `-d v0.0` - Удалить тег
+
+```bash
+git tag -d v1.0
+```
+
+<div className="hr-decor">✦</div>
+
+## Отправить тег на сервер
+
+```bash
+git push origin v1.0
+```
+
+<div className="hr-decor">✦</div>
+
+## Отправить все теги
+
+```bash
+git push origin --tags
+```
