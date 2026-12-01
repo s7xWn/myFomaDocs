@@ -1,6 +1,9 @@
 {
   "pages": [
     "files",
+    "git-flow",
+
+    "--- ---",
     "config",
     "log",
     "--- Создание ---",
