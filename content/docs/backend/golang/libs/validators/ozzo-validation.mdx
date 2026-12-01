@@ -1,0 +1,36 @@
+---
+title: "ozzo-validation"
+---
+
+| [GitHub](https://github.com/go-ozzo/ozzo-validation) |
+| ---------------------------------------------------- |
+
+Правила задаются вызовами функций. Такой подход удобен, когда проверка зависит от других полей или правила нужно переиспользовать для отдельных значений.
+
+### Установка
+
+```bash
+go get github.com/go-ozzo/ozzo-validation/v4
+```
+
+### Пример
+
+```go
+package users
+
+import validation "github.com/go-ozzo/ozzo-validation/v4"
+
+type CreateUserRequest struct {
+	Name string `json:"name"`
+}
+
+func (r CreateUserRequest) Validate() error {
+	return validation.ValidateStruct(&r,
+		validation.Field(&r.Name, validation.Required, validation.RuneLength(2, 0)),
+	)
+}
+```
+
+В обработчике после декодирования вызовите `input.Validate()`. `RuneLength(2, 0)` задаёт минимальную длину без верхней границы, а `Required` отдельно проверяет пустое значение.
+
+<div className="hr-decor">✦</div>

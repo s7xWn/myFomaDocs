@@ -1,0 +1,58 @@
+---
+title: "go-playground/validator"
+---
+
+| [GitHub](https://github.com/go-playground/validator) | [Документация](https://pkg.go.dev/github.com/go-playground/validator/v10) |
+| ---------------------------------------------------- | ------------------------------------------------------------------------- |
+
+Библиотека проверяет структуры по тегам `validate` и поддерживает вложенные поля, коллекции и собственные правила. Для REST API с типизированными запросами это удобный вариант, когда большая часть правил сводится к проверке отдельных полей.
+
+### Установка
+
+```bash
+go get github.com/go-playground/validator/v10
+```
+
+### Пример с Chi
+
+Создайте валидатор один раз и переиспользуйте его в обработчиках. `required` требует непустого значения, а `min=2` для строки задаёт минимальную длину.
+
+```go
+package users
+
+import (
+	"encoding/json"
+	"net/http"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/go-playground/validator/v10"
+)
+
+type CreateUserRequest struct {
+	Name string `json:"name" validate:"required,min=2"`
+}
+
+func Routes() http.Handler {
+	validate := validator.New(validator.WithRequiredStructEnabled())
+	r := chi.NewRouter()
+
+	r.Post("/users", func(w http.ResponseWriter, r *http.Request) {
+		var input CreateUserRequest
+		if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+			http.Error(w, "invalid JSON", http.StatusBadRequest)
+			return
+		}
+		if err := validate.Struct(input); err != nil {
+			http.Error(w, "name must contain at least 2 characters", http.StatusBadRequest)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	})
+
+	return r
+}
+```
+
+Обработчик демонстрирует приём и проверку запроса. Для нескольких полей ошибки можно разобрать через `validator.ValidationErrors` и вернуть клиенту сообщения для конкретных полей. В Gin `ShouldBindJSON` запускает эту же библиотеку автоматически по тегам `binding`. [Документация Gin](https://gin-gonic.com/ru/docs/binding/binding-and-validation/)
+
+<div className="hr-decor">✦</div>

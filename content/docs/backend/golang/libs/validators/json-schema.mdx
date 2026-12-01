@@ -1,0 +1,53 @@
+---
+title: "JSON Schema"
+---
+
+| [GitHub](https://github.com/santhosh-tekuri/jsonschema) | [Документация](https://pkg.go.dev/github.com/santhosh-tekuri/jsonschema/v6) |
+| ------------------------------------------------------- | --------------------------------------------------------------------------- |
+
+`jsonschema` проверяет декодированные JSON-данные по схеме. Этот вариант подходит, когда формат запроса уже задан в JSON Schema. В HTTP-сервисе схему можно скомпилировать при запуске и применять к каждому запросу.
+
+### Установка
+
+```bash
+go get github.com/santhosh-tekuri/jsonschema/v6
+```
+
+### Пример
+
+Файл `user.schema.json` задаёт обязательное поле `name` длиной от двух символов.
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["name"],
+  "properties": {
+    "name": { "type": "string", "minLength": 2 }
+  }
+}
+```
+
+```go
+package users
+
+import (
+	"io"
+
+	"github.com/santhosh-tekuri/jsonschema/v6"
+)
+
+func loadUserSchema() (*jsonschema.Schema, error) {
+	return jsonschema.NewCompiler().Compile("user.schema.json")
+}
+
+func validateUserJSON(schema *jsonschema.Schema, body io.Reader) error {
+	value, err := jsonschema.UnmarshalJSON(body)
+	if err != nil {
+		return err
+	}
+	return schema.Validate(value)
+}
+```
+
+<div className="hr-decor">✦</div>

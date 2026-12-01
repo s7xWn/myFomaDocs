@@ -1,0 +1,34 @@
+---
+title: "Buf Protovalidate"
+---
+
+## Buf Protovalidate
+
+| [GitHub](https://github.com/bufbuild/protovalidate-go) | [Документация](https://buf.build/docs/protovalidate/) |
+| ------------------------------------------------------ | ----------------------------------------------------- |
+
+Protovalidate проверяет сообщения Protobuf. Правила описываются аннотациями в `.proto`, поэтому один контракт можно использовать в сервисах на разных языках. Для условий между полями поддерживается CEL.
+
+### Установка
+
+```bash
+go get buf.build/go/protovalidate
+```
+
+### Пример
+
+```proto
+syntax = "proto3";
+
+package users.v1;
+
+import "buf/validate/validate.proto";
+
+message CreateUserRequest {
+  string name = 1 [(buf.validate.field).string.min_len = 2];
+}
+```
+
+Добавьте `buf.build/bufbuild/protovalidate` в зависимости `buf.yaml`, если используете Buf. После генерации Go-кода сообщение проверяется вызовом `protovalidate.Validate(request)`. [Настройка Protovalidate для Go](https://buf.build/docs/protovalidate/quickstart/connect-go/)
+
+<div className="hr-decor">✦</div>
