@@ -2,15 +2,15 @@
   "root": true,
   "pages": [
     "index",
-    "---Жизненный цикл разработки ПО---",
+    "--- Жизненный цикл разработки ПО ---",
     "...software-development-life-cycle",
-    "---Сети---",
+    "--- Сети ---",
     "...webs",
     "--- ---",
     "protocols",
     "--- ---",
     "--- Hardwares ---",
-    "...hardware",
+    "...hardwares",
     "---Others---",
     "..."
   ]

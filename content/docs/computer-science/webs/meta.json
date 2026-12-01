@@ -9,7 +9,10 @@
     "mac-address",
     "gateway",
     "cloud",
+    "--- ---",
     "osi-model",
-    "protocols"
+    "protocols",
+    "--- ---",
+    "client-server-communication"
   ]
 }
