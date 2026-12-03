@@ -1,6 +1,7 @@
 {
   "title": "Linux",
   "pages": [
+    "linux-everything-is-a-file",
     "filesystem",
     "process",
     "users-groups-perms",

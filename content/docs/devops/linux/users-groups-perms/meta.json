@@ -1,3 +1,3 @@
 {
-  "pages": ["permissions", "user", "group"]
+  "pages": ["permissions", "user", "sudo-su", "group"]
 }
