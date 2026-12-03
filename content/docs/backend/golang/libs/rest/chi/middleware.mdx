@@ -2,21 +2,177 @@
 title: "Middleware"
 ---
 
+Middleware в Chi — это функция типа `func(http.Handler) http.Handler`. Она оборачивает следующий обработчик: может изменить запрос, записать лог после ответа или завершить запрос самостоятельно. Вызов `next.ServeHTTP(w, r)` передаёт управление дальше по цепочке.
+
 <div className="hr-decor">✦</div>
 
-## Auth
+## Подключение через `Use`
+
+Встроенные middleware импортируются из `github.com/go-chi/chi/v5/middleware`.
 
 ```go
-func AuthMiddleware(next http.Handler) http.Handler {
-    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-        token := r.Header.Get("Authorization")
+import (
+    "github.com/go-chi/chi/v5/middleware"
+)
+```
 
-        if token != "my-secret-token" {
-            http.Error(w, "Unauthorized", http.StatusUnauthorized)
-            return
-        }
+<details>
+  <summary>Пример</summary>
 
-        next.ServeHTTP(w, r)
+```go
+package main
+
+import (
+    "context"
+    "errors"
+    "log"
+    "net/http"
+    "os"
+    "os/signal"
+    "syscall"
+    "time"
+
+    "github.com/go-chi/chi/v5"
+    "github.com/go-chi/chi/v5/middleware"
+)
+
+func main() {
+    r := chi.NewRouter()
+    r.Use(middleware.RequestID)
+    r.Use(middleware.Logger)
+    r.Use(middleware.Recoverer)
+
+    r.Get("/ping", func(w http.ResponseWriter, r *http.Request) {
+        w.Write([]byte("pong"))
     })
+
+    srv := &http.Server{
+        Addr:              ":3000",
+        Handler:           r,
+        ReadHeaderTimeout: 5 * time.Second,
+        ReadTimeout:       15 * time.Second,
+        WriteTimeout:      30 * time.Second,
+        IdleTimeout:       60 * time.Second,
+    }
+
+    ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+    defer stop()
+
+    serveErr := make(chan error, 1)
+    go func() {
+        serveErr <- srv.ListenAndServe()
+    }()
+
+    select {
+    case err := <-serveErr:
+        if !errors.Is(err, http.ErrServerClosed) {
+            log.Fatal(err)
+        }
+    case <-ctx.Done():
+        stop()
+
+        shutdownCtx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+        defer cancel()
+
+        if err := srv.Shutdown(shutdownCtx); err != nil {
+            log.Fatalf("HTTP shutdown: %v", err)
+        }
+    }
 }
 ```
+
+Запусти сервер через `go run .` и выполни `curl -i http://localhost:3000/ping`. Клиент получит `200 OK`, а в терминале сервера появится запись с методом, URL, статусом и временем обработки.
+
+Добавляй `Use` до объявления маршрутов на соответствующем роутере. Запрос проходит middleware в порядке регистрации. В примере `RequestID` помещает ID в контекст до запуска логгера, а `Logger` оборачивает `Recoverer` и может записать итоговый статус `500`, если `Recoverer` успеет его отправить.
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## Таймауты и остановка сервера
+
+Таймауты `http.Server` управляют сетевым вводом-выводом. `ReadHeaderTimeout` ограничивает чтение заголовков, `ReadTimeout` — чтение всего запроса вместе с телом, `WriteTimeout` — время записи ответа, а `IdleTimeout` — ожидание следующего запроса на открытом соединении. Значения из примера подходят как отправная точка для коротких JSON-запросов. Для больших загрузок и SSE подбери отдельные настройки под допустимое время передачи.
+
+`middleware.Timeout` задаёт срок для работы обработчика через `r.Context()`. Например, если обработчик обращается к PostgreSQL, передай этот контекст в `QueryContext`. Когда срок истечёт, операция сможет завершиться по отмене. Учитывай также таймаут прокси и оставляй серверу время отправить ответ с ошибкой.
+
+При `SIGTERM` метод `Shutdown` прекращает принимать новые соединения и ждёт завершения активных запросов. В примере на это отведено до 20 секунд. При развёртывании согласуй этот бюджет с временем, которое оркестратор даёт процессу на остановку.
+
+<div className="hr-decor">✦</div>
+
+## Middleware для отдельных маршрутов
+
+| Метод                                         | Область действия                        |
+| --------------------------------------------- | --------------------------------------- |
+| `r.Use(mw)`                                   | Весь роутер, включая вложенные маршруты |
+| `r.With(mw).Post(...)`                        | Конкретный маршрут                      |
+| `r.Group(func(r chi.Router) {...})`           | Группа маршрутов без общего префикса    |
+| `r.Route("/admin", func(r chi.Router) {...})` | Вложенные маршруты с общим префиксом    |
+
+```go
+r.With(middleware.RequestSize(1 << 20)).Post("/upload", upload)
+
+r.Route("/admin", func(r chi.Router) {
+    r.Use(middleware.Timeout(5 * time.Second))
+    r.Get("/users", listUsers)
+    r.Get("/reports", listReports)
+})
+```
+
+Здесь лимит тела в 1 МиБ применяется к загрузке, а таймаут в 5 секунд — к маршрутам под `/admin`. Для этого фрагмента нужен импорт `time`. [Документация роутера Chi](https://pkg.go.dev/github.com/go-chi/chi/v5)
+
+<div className="hr-decor">✦</div>
+
+## Готовые middleware
+
+| Middleware                                       | Когда использовать                                                                                                                                                                                         |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Logger`                                         | Записывать HTTP-метод, URL, статус и длительность запроса.                                                                                                                                                 |
+| `RequestLogger(formatter)`                       | Использовать свой формат логов через реализацию `middleware.LogFormatter`.                                                                                                                                 |
+| `RequestID`                                      | Связывать записи об одном запросе. ID можно прочитать через `middleware.GetReqID(r.Context())`.                                                                                                            |
+| `Recoverer`                                      | Логировать панику и стек вызовов. По возможности отправляет `500 Internal Server Error`.                                                                                                                   |
+| `Timeout(5 * time.Second)`                       | Ограничивать время обработки запроса. Передавай `r.Context()` в вызовы БД и HTTP-клиента, чтобы операции реагировали на отмену. После истечения срока middleware пытается отправить `504 Gateway Timeout`. |
+| `RequestSize(1 << 20)`                           | Ограничивать объём читаемого тела запроса. Обработчик может распознать `*http.MaxBytesError` и вернуть `413`.                                                                                              |
+| `Throttle(100)`                                  | Ограничивать число запросов, обрабатываемых одновременно.                                                                                                                                                  |
+| `Compress(5, "application/json")`                | Сжимать JSON-ответы, если клиент поддерживает подходящее сжатие.                                                                                                                                           |
+| `ClientIPFromRemoteAddr`, `ClientIPFromXFF(...)` | Получать IP клиента с учётом топологии сети. Первый вариант подходит для прямых подключений, второй — для известных диапазонов доверенных прокси.                                                          |
+
+`ClientIPFrom*` доступны с Chi v5.3.0. В старых примерах часто встречается `RealIP`, который объявлен устаревшим из-за возможности подмены IP. [Документация пакета middleware](https://pkg.go.dev/github.com/go-chi/chi/v5/middleware)
+
+Для локальной отладки достаточно `middleware.Logger`. Для централизованного сбора логов можно подключить `middleware.RequestLogger` с собственным форматтером. Записывай структурированные поля: ID запроса, метод, шаблон маршрута, статус и длительность. Шаблон маршрута можно получить после вызова следующего обработчика через `chi.RouteContext(r.Context()).RoutePattern()`. Исключи из логов query string, токены и cookies.
+
+`Throttle` защищает от большого числа одновременных запросов. Rate limiter ограничивает число запросов за период. При нескольких репликах локальный rate limiter считает запросы отдельно в каждом процессе. Для общего лимита его можно разместить на шлюзе или использовать общее хранилище счётчиков.
+
+Отдельные пакеты для популярных задач
+
+- CORS для браузерных запросов между разными origin. Подключай `cors.Handler(...)` через `Use` на корневом роутере, чтобы обрабатывать и предварительные запросы `OPTIONS`. [go-chi/cors](https://github.com/go-chi/cors)
+- Ограничение количества запросов за интервал времени. Например, `httprate.LimitAll(100, time.Minute)` задаёт общий лимит в 100 запросов за минуту. [go-chi/httprate](https://github.com/go-chi/httprate)
+
+<div className="hr-decor">✦</div>
+
+## Собственный middleware для авторизации
+
+Пример проверки общего Bearer-токена. Для внутреннего маршрута между сервисами передай случайный секрет из конфигурации, проверь его наличие при запуске и отправляй токен по HTTPS. Для пользовательской авторизации используй проверку токенов своего провайдера и проверяй права доступа отдельно.
+
+```go
+func requireBearer(token string) func(http.Handler) http.Handler {
+    return func(next http.Handler) http.Handler {
+        return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+            scheme, credential, ok := strings.Cut(r.Header.Get("Authorization"), " ")
+            if !ok || !strings.EqualFold(scheme, "Bearer") || token == "" ||
+                subtle.ConstantTimeCompare([]byte(credential), []byte(token)) != 1 {
+                w.Header().Set("WWW-Authenticate", "Bearer")
+                http.Error(w, "Unauthorized", http.StatusUnauthorized)
+                return
+            }
+
+            next.ServeHTTP(w, r)
+        })
+    }
+}
+```
+
+```go
+r.With(requireBearer(configuredToken)).Get("/profile", profile)
+```
+
+Для функции нужны импорты `crypto/subtle`, `net/http` и `strings`. Если заголовок отсутствует или токен не совпадает, middleware отправляет `401 Unauthorized`. При корректном токене вызов `next.ServeHTTP` передаёт запрос обработчику `profile`.
