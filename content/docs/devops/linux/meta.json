@@ -6,6 +6,7 @@
     "process",
     "users-groups-perms",
     "command",
+    "firewall",
     "--- ---",
     "utils",
     "--- ---",
