@@ -1,4 +1,12 @@
 {
   "title": "Linux",
-  "pages": ["filesystem", "process", "--- ---", "utils", "--- ---", "..."]
+  "pages": [
+    "filesystem",
+    "process",
+    "users-groups-perms",
+    "--- ---",
+    "utils",
+    "--- ---",
+    "..."
+  ]
 }
