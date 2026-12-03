@@ -5,6 +5,7 @@
     "filesystem",
     "process",
     "users-groups-perms",
+    "command",
     "--- ---",
     "utils",
     "--- ---",
