@@ -39,7 +39,7 @@ const k8sLabels = [
 export function FirewallDiagram() {
   return (
     <figure className="not-prose my-8 min-w-0">
-      <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#111917]">
+      <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#121212]">
         <div
           className="relative aspect-[2.45] min-w-[42rem] bg-[linear-gradient(#ffffff06_1px,transparent_1px),linear-gradient(90deg,#ffffff06_1px,transparent_1px)] bg-size-[1.5rem_1.5rem]"
           role="img"
