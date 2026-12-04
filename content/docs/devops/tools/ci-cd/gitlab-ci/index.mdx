@@ -1,26 +1,93 @@
 ---
-title: Gitlab CI
+title: "GitLab CI"
 ---
 
-GitLab — платформа для работы с Git, и в ней уже встроен CI/CD.
+GitLab — платформа для хранения Git-репозиториев и автоматизации сборки, тестирования и доставки кода.
 
-GitLab CI удобно использовать, если код уже хранится в GitLab.
+## Установка на Ubuntu
 
-Например, в репозитории лежит файл:
+### Подготовить сервер
 
+Подготовьте сервер с поддерживаемой версией Ubuntu, например Ubuntu 24.04 LTS, и доступом через `sudo`.
+Для установки на одном сервере GitLab указывает ориентир в 8 vCPU и 16 ГБ оперативной памяти.
+Место на диске рассчитывайте с учётом репозиториев, базы данных, журналов и артефактов. [Требования GitLab](https://docs.gitlab.com/install/requirements/)
+
+Для установки с HTTPS направьте DNS-запись вашего домена на сервер. Для локальной установки без домена воспользуйтесь разделом про Multipass ниже.
+Разрешите входящие подключения к `443/tcp` для HTTPS и к `80/tcp` для автоматического выпуска сертификата Let's Encrypt.
+Если пользователи будут работать с репозиториями по SSH, включите OpenSSH и разрешите доступ к его порту, по умолчанию `22/tcp`. [Установка на Ubuntu](https://docs.gitlab.com/install/package/ubuntu/)
+
+<hr />
+
+### Подключить репозиторий GitLab
+
+Скрипт из официального репозитория GitLab CE и запустите его.
+
+```bash
+sudo apt update # обновить список пакетов
+sudo apt install -y curl # установить curl
+GITLAB_REPO_SCRIPT_URL='https://packages.gitlab.com/install/repositories/gitlab/gitlab-ce/script.deb.sh'
+curl --fail --show-error --location --output gitlab-ce-repo.sh "$GITLAB_REPO_SCRIPT_URL" && # скачать скрипт репозитория
+  sudo bash gitlab-ce-repo.sh # подключить репозиторий GitLab
 ```
-.gitlab-ci.yml
+
+<hr />
+
+### Установить GitLab CE
+
+В `EXTERNAL_URL` адрес, по которому пользователи будут открывать GitLab.
+При установке пакет применит настройки и запустит службы.
+Для URL с `https://` GitLab по умолчанию попробует выпустить сертификат Let's Encrypt.
+[Настройка внешнего URL](https://docs.gitlab.com/omnibus/settings/configuration/)
+
+```bash
+sudo EXTERNAL_URL='http<s>://<URL/LINK>' apt install gitlab-ce # установить GitLab CE
 ```
+
+<hr />
+
+### Войти и проверить службы
+
+- `sudo grep '^Password:' /etc/gitlab/initial_root_password` - вывести начальный пароль
+- `sudo gitlab-ctl status` - проверить состояние служб
+- `sudo gitlab-rake gitlab:check SANITIZE=true` - проверить конфигурацию GitLab
+
+Откройте адрес из `EXTERNAL_URL`, войдите под пользователем `root` с начальным паролем, затем смените пароль и укажите рабочий адрес электронной почты. GitLab удаляет файл с начальным паролем при первом применении конфигурации после истечения 24 часов с установки. [Первый вход](https://docs.gitlab.com/install/package/ubuntu/#initial-sign-in)
+
+<div className="hr-decor">✦</div>
+
+## Установка через Docker Compose
+
+<div className="hr-decor">✦</div>
+
+## Пайплайн GitLab CI
+
+GitLab читает конфигурацию пайплайна из файла `.gitlab-ci.yml` в корне репозитория.
+После отправки коммита с этим файлом GitLab создаёт пайплайн, а его задания выполняет Runner, доступный проекту. [GitLab Runner](https://docs.gitlab.com/runner/)
+
+<details>
+<summary>Пример</summary>
+
+Пайплайн проекта Node.js сначала запускает тесты, затем собирает приложение. Пример рассчитан на Runner с поддержкой контейнерных образов и проект с `package-lock.json` и скриптами `test` и `build`.
 
 ```yaml
+default:
+  image: node:24
+
+stages:
+  - test
+  - build
+
 test:
+  stage: test
   script:
-    - npm install
+    - npm ci
     - npm test
 
 build:
+  stage: build
   script:
+    - npm ci
     - npm run build
 ```
 
-Когда разработчик делает `git push`, GitLab автоматически запускает эти шаги.
+</details>
