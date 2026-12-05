@@ -4,6 +4,7 @@
     "linux-everything-is-a-file",
     "filesystem",
     "process",
+    "thread",
     "users-groups-perms",
     "command",
     "firewall",
