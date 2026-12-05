@@ -70,6 +70,9 @@ services:
 
 Используются для хранения данных и подключения файлов.
 
+- На **Linux** том обычно лежит в `/var/lib/docker/volumes/<имя_проекта>_postgres_data/_data`.
+- На **macOS с Docker Desktop** этот путь находится внутри виртуальной машины Docker. Файлы можно посмотреть в Docker Desktop → Volumes.
+
 #### Bind mount — подключение локальной директории
 
 ```yaml
