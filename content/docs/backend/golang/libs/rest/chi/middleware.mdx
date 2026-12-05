@@ -2,11 +2,20 @@
 title: "Middleware"
 ---
 
-Middleware в Chi — это функция типа `func(http.Handler) http.Handler`. Она оборачивает следующий обработчик: может изменить запрос, записать лог после ответа или завершить запрос самостоятельно. Вызов `next.ServeHTTP(w, r)` передаёт управление дальше по цепочке.
+Middleware в Chi — это функция типа `func(http.Handler) http.Handler`.
+Она оборачивает следующий обработчик: может изменить запрос, записать лог после ответа или завершить запрос самостоятельно. Вызов `next.ServeHTTP(w, r)` передаёт управление дальше по цепочке.
 
 <div className="hr-decor">✦</div>
 
 ## Подключение через `Use`
+
+```go
+r.Use(FirstMiddleware, SecondMiddleware)
+```
+
+<hr />
+
+### Встроенные middleware
 
 Встроенные middleware импортируются из `github.com/go-chi/chi/v5/middleware`.
 
@@ -149,7 +158,152 @@ r.Route("/admin", func(r chi.Router) {
 
 <div className="hr-decor">✦</div>
 
-## Собственный middleware для авторизации
+## Создание middleware
+
+```go
+func FirstMiddleware(next http.Handler) http.Handler {
+	fn := func(w http.ResponseWriter, r *http.Request) {
+		fmt.Println("First: before next")
+
+		next.ServeHTTP(w, r)
+
+		fmt.Println("First: after next")
+	}
+
+	return http.HandlerFunc(fn)
+}
+```
+
+<hr />
+
+### Собственный middleware таймер обработки запроса
+
+```go
+package main
+
+import (
+	"fmt"
+	"net/http"
+	"time"
+
+	"github.com/go-chi/chi/v5"
+)
+
+func main() {
+	r := chi.NewRouter()
+	r.Use(Timer)
+
+	r.Get("/", func(w http.ResponseWriter, _ *http.Request) {
+		fmt.Println("Hello World")
+	})
+
+	err := http.ListenAndServe(":8080", r)
+	if err != nil {
+		panic(err)
+	}
+}
+
+func Timer(next http.Handler) http.Handler {
+	fn := func(w http.ResponseWriter, r *http.Request) {
+		now := time.Now()
+
+		next.ServeHTTP(w, r)
+
+		fmt.Println("Total:", time.Since(now))
+	}
+
+	return http.HandlerFunc(fn)
+}
+```
+
+<hr />
+
+### Собственный middleware присвоения каждому запросу ID
+
+В примере:
+
+- `SetRequestID` создаёт ID, а контекст передаёт его дальше по цепочке.
+- `GetRequestID` показывает, как его прочитать.
+
+В реальном приложении этот ID добавляют к логам обработчика, например к сообщению об ошибке или ко времени выполнения из твоего Timer.
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
+)
+
+func main() {
+	r := chi.NewRouter()
+	r.Use(SetRequestID, GetRequestID)
+
+	r.Get("/", func(w http.ResponseWriter, _ *http.Request) {
+		fmt.Println("Hello World")
+	})
+
+	err := http.ListenAndServe(":8080", r)
+	if err != nil {
+		panic(err)
+	}
+}
+
+func SetRequestID(next http.Handler) http.Handler {
+	fn := func(w http.ResponseWriter, r *http.Request) {
+		id := uuid.NewString()
+
+		ctx := Pack(r.Context(), id)
+
+		fmt.Println("SetRequestID pack:", id)
+
+		next.ServeHTTP(w, r.WithContext(ctx))
+	}
+
+	return http.HandlerFunc(fn)
+}
+
+func GetRequestID(next http.Handler) http.Handler {
+	fn := func(w http.ResponseWriter, r *http.Request) {
+		id := Unpack(r.Context())
+
+		fmt.Println("GetRequestID unpack:", id)
+
+		next.ServeHTTP(w, r)
+	}
+
+	return http.HandlerFunc(fn)
+}
+
+type requestIDKey struct{}
+
+func Pack(ctx context.Context, id string) context.Context {
+	return context.WithValue(ctx, requestIDKey{}, id)
+}
+
+func Unpack(ctx context.Context) string {
+	id, ok := ctx.Value(requestIDKey{}).(string)
+	if !ok {
+		return ""
+	}
+
+	return id
+}
+
+```
+
+#### Для чего нужен
+
+Request ID нужен, чтобы собрать все логи одного запроса. Когда сервер обрабатывает несколько запросов одновременно, их сообщения в консоли перемешиваются.
+По одному ID можно найти, когда конкретный запрос пришёл, что успел сделать и где возникла ошибка.
+
+<hr />
+
+### Собственный middleware для авторизации
 
 Пример проверки общего Bearer-токена. Для внутреннего маршрута между сервисами передай случайный секрет из конфигурации, проверь его наличие при запуске и отправляй токен по HTTPS. Для пользовательской авторизации используй проверку токенов своего провайдера и проверяй права доступа отдельно.
 
