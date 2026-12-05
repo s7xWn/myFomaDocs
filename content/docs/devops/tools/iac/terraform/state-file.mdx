@@ -1,0 +1,27 @@
+---
+title: "Файл состояния Terraform (State File)"
+description: "Как Terraform связывает ресурсы из конфигурации с реальными объектами и использует эту связь при планировании."
+---
+
+**State file** — это JSON-снимок состояния ресурсов, которыми управляет Terraform. Главное в нём — связь между адресом ресурса в конфигурации и идентификатором реального объекта. В state также хранятся известные Terraform значения атрибутов и метаданные, например зависимости между ресурсами. [Документация Terraform о назначении state](https://developer.hashicorp.com/terraform/language/state/purpose)
+
+<div className="hr-decor">✦</div>
+
+## Хранение state (State Storage)
+
+По умолчанию Terraform хранит state локально в файле `terraform.tfstate`. State может содержать чувствительные значения, например пароль базы данных, поэтому доступ к хранилищу нужно ограничивать. [Документация о хранении state](https://developer.hashicorp.com/terraform/language/state#storing-state), [документация о чувствительных данных](https://developer.hashicorp.com/terraform/language/manage-sensitive-data)
+
+<div className="hr-decor">✦</div>
+
+## Удалённое состояние (Remote State)[#remote-state]
+
+**Remote state** — это состояние Terraform, которое хранится в удалённом хранилище, например в Amazon S3, Google Cloud Storage или HCP Terraform. Если команда и CI работают с одним и тем же remote state, каждый запуск читает его последнюю сохранённую версию. После применения изменений Terraform записывает новую версию в то же хранилище. [Документация Terraform о remote state](https://developer.hashicorp.com/terraform/language/state/remote)
+
+О параллельных запусках Terraform с общим state подробнее в разделе [«Блокировка состояния»](/docs/devops/tools/iac/terraform#state-locking).
+
+<details>
+  <summary>Пример</summary>
+
+Команда хранит state тестового окружения в S3. CI запускает `terraform apply`, создаёт сервер и сохраняет его ID в общем state. Когда разработчик запускает `terraform plan` со своего компьютера для того же окружения, Terraform читает обновлённый state из S3 и использует сохранённый ID, чтобы проверить этот сервер.
+
+</details>
