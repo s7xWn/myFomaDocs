@@ -1,0 +1,31 @@
+---
+title: "Terraform"
+---
+
+Terraform — это инструмент Infrastructure as Code, который создаёт и обновляет инфраструктуру по файлам конфигурации.
+
+[Декларативный подход](/docs/computer-science/programming-paradigms/declarative)
+
+Правило номер один - начали управлять через terraform, забываем про кнопки в интерфейсе. Используем [remote state](./state-file.mdx#remote-state)
+
+<details>
+  <summary>Пример</summary>
+
+Никогда не храним state file локально, особенно если работаем в команде.
+Иначе наш коллега Вася запустит код со своего ноута. У него будет свой пустой state file.
+И он попытается создать все заново поверх нашей инфры. Все сломается.
+Поэтому храним state в объектном хранилище.
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## Блокировка состояния (State Locking) [#state-locking]
+
+При включённой **блокировке состояния** Terraform захватывает блокировку на время операции, которая может записать state. Так два запуска `terraform apply` не смогут одновременно обновить одно состояние. Поддержка и настройка блокировки зависят от backend. [Документация Terraform о блокировке](https://developer.hashicorp.com/terraform/language/state/locking)
+
+<div className="hr-decor">✦</div>
+
+## Ссылки
+
+- [ Просто Devops | TERRAFORM за 14 МИНУТ](https://www.youtube.com/watch?v=7qUx-PgTWDU)

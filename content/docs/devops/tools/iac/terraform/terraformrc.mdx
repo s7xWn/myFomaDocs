@@ -1,0 +1,23 @@
+---
+title: ".terraformrc"
+---
+
+`.terraformrc` - файл настроек командной строки Terraform. Его настройки действуют для всех проектов, которые пользователь запускает через Terraform CLI.
+На macOS и Linux файл по умолчанию ищется по пути `~/.terraformrc`, на Windows - `%APPDATA%\terraform.rc`. Другой путь можно задать через `TF_CLI_CONFIG_FILE`
+
+<div className="hr-decor">✦</div>
+
+## `provider_installation`
+
+`provider_installation` — откуда `terraform init` устанавливает провайдеры, например из корпоративного зеркала.
+
+<div className="hr-decor">✦</div>
+## `plugin_cache_dir`
+
+`plugin_cache_dir` - где хранить скачанные плагины, чтобы использовать их в разных проектах.
+
+<div className="hr-decor">✦</div>
+
+## `credentials`
+
+`credentials` - учётные данные для HCP Terraform или Terraform Enterprise. Справка по настройкам CLI

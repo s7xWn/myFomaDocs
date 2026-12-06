@@ -70,6 +70,9 @@ services:
 
 Используются для хранения данных и подключения файлов.
 
+- На **Linux** том обычно лежит в `/var/lib/docker/volumes/<имя_проекта>_postgres_data/_data`.
+- На **macOS с Docker Desktop** этот путь находится внутри виртуальной машины Docker. Файлы можно посмотреть в Docker Desktop → Volumes.
+
 #### Bind mount — подключение локальной директории
 
 ```yaml
@@ -136,6 +139,52 @@ services:
 Он управляет порядком запуска, но для ожидания готовности используют `healthcheck` и условие `service_healthy`.
 
 </Callout>
+
+<hr />
+
+### `profiles` - запускать дополнительные сервисы по необходимости
+
+`profiles` задаёт список профилей сервиса. Сервисы без профиля запускаются обычной командой `docker compose up`. Сервис с профилями запускается вместе с остальными, если активен хотя бы один из его профилей.
+
+```yaml
+services:
+  app:
+
+  sometool:
+    image: ...
+    profiles: [profile_name]
+    depends_on: [app]
+```
+
+<details>
+  <summary>Пример</summary>
+
+При запуске по имени сервиса Compose активирует его профиль автоматически. [Документация Docker Compose о профилях](https://docs.docker.com/compose/how-tos/profiles/)
+
+```yaml
+services:
+  postgres:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_PASSWORD: local_dev_password
+
+  adminer:
+    image: adminer:6
+    profiles: [tools]
+    depends_on: [postgres]
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+    ports:
+      - "127.0.0.1:8080:8080"
+```
+
+| Команда                                | Что запускает                            |
+| -------------------------------------- | ---------------------------------------- |
+| `docker compose up -d`                 | Только PostgreSQL                        |
+| `docker compose --profile tools up -d` | PostgreSQL и все сервисы профиля `tools` |
+| `docker compose up -d adminer`         | Adminer и его зависимость `postgres`     |
+
+</details>
 
 <hr />
 
