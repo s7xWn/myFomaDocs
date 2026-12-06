@@ -10,11 +10,13 @@ grep [options] <value> <file/dir>
 
 `grep` пройдёт по `<file>` и оставит только строки, содержащие `<value>`
 
-:::warning
-По умолчанию `grep` учитывает регистр.
-:::
+<Callout title='' type='warn'>
 
-<hr />
+По умолчанию `grep` учитывает регистр.
+
+</Callout>
+
+<div className="hr-decor">✦</div>
 
 ## Регулярные выражения
 
@@ -28,9 +30,7 @@ grep [options] <value> <file/dir>
 
 ### `|` - или
 
-<hr />
-
-<hr />
+<div className="hr-decor">✦</div>
 
 ## `-i` - игнорировать регистр
 
@@ -40,7 +40,7 @@ grep -i <value> <file>
 
 Найдёт `<value>`, `<Value>`, `<VALUE>` и т. д.
 
-<hr />
+<div className="hr-decor">✦</div>
 
 ## `-n` - показать номера строк
 
@@ -55,7 +55,7 @@ grep -n <value> <file>
 42:Database error
 ```
 
-<hr />
+<div className="hr-decor">✦</div>
 
 ## `-r` - искать рекурсивно в каталоге
 
@@ -65,7 +65,7 @@ grep -r <value> <dir>
 
 Поищет `<value>` во всех файлах внутри `<dir>`.
 
-<hr />
+<div className="hr-decor">✦</div>
 
 ## `-w` - искать целое слово
 
@@ -75,7 +75,7 @@ grep -w <value> <file>
 
 Найдёт `<value>`, но не `<value> + other words`.
 
-<hr />
+<div className="hr-decor">✦</div>
 
 ## `-v` - строки, которые НЕ соответствуют
 
