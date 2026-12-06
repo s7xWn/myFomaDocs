@@ -1,0 +1,366 @@
+---
+title: "sed - обработка текста"
+---
+
+`sed` читает текст из файла или стандартного ввода. В обычном режиме он берёт очередную строку, применяет к ней команды и выводит результат. С его помощью можно заменять текст, выводить выбранные строки и исключать строки из результата.
+
+```bash
+sed [OPTIONS] 'SCRIPT' [FILE ...]
+```
+
+```bash
+command | sed [OPTIONS] 'SCRIPT'
+```
+
+`SCRIPT` — команда `sed` или набор команд. Одинарные кавычки передают скрипт утилите без подстановок Bash. По умолчанию результат идёт в стандартный вывод, а исходный файл остаётся прежним.
+
+<div className="hr-decor">✦</div>
+
+## `s` - заменить совпавший текст
+
+```bash
+sed 's/PATTERN/REPLACEMENT/FLAGS' [FILE ...]
+```
+
+`PATTERN` — регулярное выражение, `REPLACEMENT` — подстановка. Без флагов `s` заменяет первое совпадение **в каждой строке**, к которой применяется команда.
+
+#### `g` - заменить все совпадения
+
+Флаг `g` заменяет все совпадения в обрабатываемой строке.
+
+<details>
+  <summary>Пример</summary>
+
+Первая команда заменяет первое совпадение, а вторая — оба.
+
+```bash
+printf '%s\n' 'old old' | sed 's/old/new/'
+printf '%s\n' 'old old' | sed 's/old/new/g'
+```
+
+```text
+new old
+new new
+```
+
+</details>
+
+#### Число - выбрать номер совпадения
+
+Числовой флаг выбирает совпадение по его порядковому номеру в строке.
+
+<details>
+  <summary>Пример</summary>
+
+Заменить только второе вхождение `old`.
+
+```bash
+printf '%s\n' 'old old old' | sed 's/old/new/2'
+```
+
+```text
+old new old
+```
+
+</details>
+
+#### `&` - подставить совпавший текст
+
+В подстановке `&` означает весь текст, совпавший с шаблоном.
+
+<details>
+  <summary>Пример</summary>
+
+Заключить первое найденное число в квадратные скобки.
+
+```bash
+printf '%s\n' 'HTTP 404' | sed 's/[0-9][0-9]*/[&]/'
+```
+
+```text
+HTTP [404]
+```
+
+</details>
+
+#### Другой разделитель шаблона
+
+Разделитель можно изменить. Это удобно, если шаблон и подстановка содержат пути или URL.
+
+<details>
+  <summary>Пример</summary>
+
+Заменить путь, используя `|` в качестве разделителя.
+
+```bash
+printf '%s\n' 'root=/var/www/html' | sed 's|/var/www/html|/srv/site|'
+```
+
+```text
+root=/srv/site
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## Адреса строк
+
+Адрес перед командой указывает, к каким строкам её применить. Без адреса команда применяется к каждой строке.
+
+```bash
+sed 'ADDRESS COMMAND' [FILE ...]
+```
+
+#### Номер строки
+
+Нумерация строк начинается с `1`. Символ `$` обозначает последнюю строку.
+
+<details>
+  <summary>Пример</summary>
+
+Первая команда выводит третью строку, вторая — последнюю. Опция `-n` оставляет только строки, выбранные командой `p`.
+
+```bash
+printf '%s\n' first second third fourth | sed -n '3p'
+printf '%s\n' first second third fourth | sed -n '$p'
+```
+
+```text
+third
+fourth
+```
+
+</details>
+
+#### Диапазон строк
+
+Два адреса через запятую задают диапазон с включёнными границами.
+
+<details>
+  <summary>Пример</summary>
+
+Первая команда выводит строки со второй по четвёртую, вторая — с пятой до конца.
+
+```bash
+printf '%s\n' first second third fourth fifth sixth | sed -n '2,4p'
+printf '%s\n' first second third fourth fifth sixth | sed -n '5,$p'
+```
+
+```text
+second
+third
+fourth
+fifth
+sixth
+```
+
+</details>
+
+#### Регулярное выражение
+
+Шаблон между `/` выбирает строки по содержимому. Символ `^` означает начало строки.
+
+<details>
+  <summary>Пример</summary>
+
+Вывести строки, начинающиеся с `WARN`.
+
+```bash
+printf '%s\n' 'INFO ready' 'WARN disk space' | sed -n '/^WARN/p'
+```
+
+```text
+WARN disk space
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `p` - вывести выбранные строки
+
+```bash
+sed -n 'ADDRESSp' [FILE ...]
+```
+
+Команда `p` явно выводит текущую строку. Обычно её используют с `-n`. При включённом автоматическом выводе `p` приводит к тому, что выбранная строка появляется дважды.
+
+<details>
+  <summary>Пример</summary>
+
+Вывести строки, начинающиеся с `ERROR`.
+
+```bash
+printf '%s\n' 'INFO ready' 'ERROR timeout' | sed -n '/^ERROR/p'
+```
+
+```text
+ERROR timeout
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `d` - пропустить выбранные строки
+
+```bash
+sed 'ADDRESSd' [FILE ...]
+```
+
+Команда `d` прекращает обработку текущей строки и переходит к следующей. При обычном выводе выбранная строка пропускается.
+
+<details>
+  <summary>Пример</summary>
+
+Исключить из вывода строки, которые начинаются с `#`, и пустые строки.
+
+```bash
+printf '%s\n' '# config' '' 'port=8080' | sed '/^#/d; /^$/d'
+```
+
+```text
+port=8080
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-n` - отключить автоматический вывод
+
+```bash
+sed -n 'SCRIPT' [FILE ...]
+```
+
+Вывод появится только для строк, которые печатает сам скрипт.
+
+<details>
+  <summary>Пример</summary>
+
+Удалить имя параметра из строки `port=...`. Флаг `p` команды `s` выводит строку после успешной замены.
+
+```bash
+printf '%s\n' 'host=localhost' 'port=8080' | sed -n 's/^port=//p'
+```
+
+```text
+8080
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-E` - включить расширенные выражения
+
+```bash
+sed -E 'SCRIPT' [FILE ...]
+```
+
+В расширенных регулярных выражениях `+` означает «один или более повторов», а круглые скобки задают группу. В подстановке `\1` вставляет текст из первой группы.
+
+<details>
+  <summary>Пример</summary>
+
+Взять число после `status=` из строки журнала.
+
+```bash
+printf '%s\n' 'INFO status=200' 'ERROR status=502' |
+  sed -En 's/^.*status=([0-9]+)$/\1/p'
+```
+
+```text
+200
+502
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-e` - добавить команду обработки
+
+```bash
+sed -e 'SCRIPT' [-e 'SCRIPT' ...] [FILE ...]
+```
+
+Несколько опций `-e` передают команды, которые выполняются по порядку для каждой строки.
+
+<details>
+  <summary>Пример</summary>
+
+Сначала убрать префикс `DEBUG: `, затем заменить `localhost` на `127.0.0.1`.
+
+```bash
+printf '%s\n' 'DEBUG: localhost' |
+  sed -e 's/^DEBUG: //' -e 's/localhost/127.0.0.1/'
+```
+
+```text
+127.0.0.1
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-f` - прочитать команды из файла
+
+```bash
+sed -f SCRIPT_FILE [FILE ...]
+```
+
+Читает команды `sed` из отдельного файла. Это удобно для повторного запуска одного набора преобразований.
+
+<details>
+  <summary>Пример</summary>
+
+Запиши команды в `cleanup.sed` в учебном каталоге и проверь их на тестовом вводе.
+
+```bash
+cat > cleanup.sed <<'EOF'
+/^#/d
+s/^port=//
+EOF
+
+printf '%s\n' '# config' 'port=8080' | sed -f cleanup.sed
+```
+
+```text
+8080
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-i` - изменить исходный файл
+
+```bash
+sed -i[SUFFIX] 'SCRIPT' FILE [FILE ...]
+```
+
+GNU `sed` записывает результат обратно в исходный файл. Суффикс сразу после `-i` задаёт расширение резервной копии.
+
+<details>
+  <summary>Пример</summary>
+
+Создай файл в учебном каталоге. Сначала посмотри результат без записи, затем примени изменение с резервной копией `.bak`. Последние две команды показывают содержимое обоих файлов.
+
+```bash
+printf '%s\n' 'port=8080' > example.conf
+sed 's/^port=8080$/port=9090/' example.conf
+sed -i.bak 's/^port=8080$/port=9090/' example.conf
+printf 'example.conf: '; cat example.conf
+printf 'example.conf.bak: '; cat example.conf.bak
+```
+
+```text
+port=9090
+example.conf: port=9090
+example.conf.bak: port=8080
+```
+
+</details>

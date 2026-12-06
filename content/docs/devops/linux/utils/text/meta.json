@@ -1,5 +1,5 @@
 {
   "title": "Текст",
   "icon": "Baseline",
-  "pages": ["grep", "awk", "uniq"]
+  "pages": ["grep", "awk", "uniq", "sed"]
 }
