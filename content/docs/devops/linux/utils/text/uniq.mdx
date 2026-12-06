@@ -1,0 +1,231 @@
+---
+title: "uniq - соседние повторы"
+---
+
+`uniq` сравнивает **соседние строки**. По умолчанию из каждой группы одинаковых строк он выводит первую. Повторы, между которыми стоят другие строки, образуют отдельные группы. Чтобы собрать одинаковые строки вместе, подай на вход результат `sort`.
+
+```bash
+uniq [options] [input [output]]
+```
+
+```bash
+command | uniq [options]
+```
+
+Без `input` команда читает стандартный ввод. Без `output` пишет в стандартный вывод.
+
+<details>
+  <summary>Пример</summary>
+
+В первой команде `api` встречается в двух отдельных группах. Во второй команде `sort` ставит все строки `api` рядом.
+
+```bash
+printf '%s\n' api api worker api | uniq
+printf '%s\n' api api worker api | sort | uniq
+```
+
+Первая команда выводит `api`, `worker`, `api`. Вторая выводит `api`, `worker`.
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-c` - посчитать строки в группе
+
+```bash
+uniq -c [input [output]]
+```
+
+Добавляет перед строкой количество её появлений в группе. Одиночная строка получает счётчик `1`.
+
+<details>
+  <summary>Пример</summary>
+
+`sort` собирает одинаковые статусы рядом, `uniq -c` считает их, а `sort -nr` выводит самые частые первыми.
+
+```bash
+printf '%s\n' 502 500 502 503 500 502 | sort | uniq -c | sort -nr
+```
+
+```text
+      3 502
+      2 500
+      1 503
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-d` - показать повторяющиеся строки
+
+```bash
+uniq -d [input [output]]
+```
+
+Выводит одну строку из каждой группы с двумя и более совпадениями. С `-cd` также показывает размер каждой такой группы.
+
+<details>
+  <summary>Пример</summary>
+
+```bash
+printf '%s\n' api api worker proxy proxy | uniq -d
+```
+
+```text
+api
+proxy
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-D` - вывести все копии
+
+```bash
+uniq -D [input [output]]
+```
+
+GNU `uniq` выводит каждую строку из групп с двумя и более совпадениями. Если в группе три одинаковые строки, в вывод попадут все три.
+
+<details>
+  <summary>Пример</summary>
+
+```bash
+printf '%s\n' api api worker proxy proxy | uniq -D
+```
+
+```text
+api
+api
+proxy
+proxy
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-u` - показать одиночные строки
+
+```bash
+uniq -u [input [output]]
+```
+
+Выводит только группы из одной строки. Чтобы найти строки, которые встречаются ровно один раз во всём файле, сначала отсортируй его.
+
+<details>
+  <summary>Пример</summary>
+
+```bash
+printf '%s\n' api worker proxy api proxy | sort | uniq -u
+```
+
+```text
+worker
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-i` - игнорировать регистр
+
+```bash
+uniq -i [input [output]]
+```
+
+Сравнивает буквы без учёта регистра. В выводе сохраняется написание первой строки группы.
+
+<details>
+  <summary>Пример</summary>
+
+```bash
+printf '%s\n' ERROR error Error WARN | uniq -i
+```
+
+```text
+ERROR
+WARN
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-f` - пропустить начальные поля
+
+```bash
+uniq -f N [input [output]]
+```
+
+При сравнении пропускает первые `N` полей. Поля отделяются пробелами или табуляцией. В выводе сохраняется полная строка.
+
+<details>
+  <summary>Пример</summary>
+
+Первые две строки содержат одно сообщение с разными отметками времени. `-f 1` пропускает отметку при сравнении.
+
+```bash
+printf '%s\n' '12:00 timeout' '12:01 timeout' '12:02 failed' | uniq -f 1
+```
+
+```text
+12:00 timeout
+12:02 failed
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-s` - пропустить начальные символы
+
+```bash
+uniq -s N [input [output]]
+```
+
+Пропускает первые `N` символов при сравнении. Подходит для префиксов фиксированной длины.
+
+<details>
+  <summary>Пример</summary>
+
+`-s 3` пропускает двузначный номер и пробел после него.
+
+```bash
+printf '%s\n' '01 api' '02 api' '03 worker' | uniq -s 3
+```
+
+```text
+01 api
+03 worker
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-w` - ограничить длину сравнения
+
+```bash
+uniq -w N [input [output]]
+```
+
+Сравнивает не более `N` символов каждой строки. Если заданы `-f` или `-s`, отсчёт начинается после пропущенной части.
+
+<details>
+  <summary>Пример</summary>
+
+`-w 3` группирует соседние строки по трёхзначному HTTP-статусу.
+
+```bash
+printf '%s\n' '502 /api' '502 /health' '503 /jobs' | uniq -w 3
+```
+
+```text
+502 /api
+503 /jobs
+```
+
+</details>
