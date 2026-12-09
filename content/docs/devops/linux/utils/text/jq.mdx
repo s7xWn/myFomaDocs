@@ -1,0 +1,378 @@
+---
+title: "jq - обработка JSON"
+---
+
+`jq` читает JSON из файла или стандартного ввода. Фильтр `jq` позволяет выбрать поле, отобрать элементы массива, собрать новый объект или преобразовать данные в текст для следующей команды.
+
+```bash
+jq [OPTIONS] 'FILTER' [FILE ...]
+```
+
+```bash
+command | jq [OPTIONS] 'FILTER'
+```
+
+Одинарные кавычки вокруг фильтра передают его в `jq` без подстановок Bash. По умолчанию результат выводится в формате JSON.
+
+<div className="hr-decor">✦</div>
+
+## `.` - вывести входной JSON
+
+```bash
+jq '.' [FILE ...]
+```
+
+Фильтр `.` возвращает входное значение целиком. По умолчанию `jq` выводит объекты и массивы с отступами.
+
+<details>
+  <summary>Пример</summary>
+
+Отформатировать однострочный JSON.
+
+```bash
+printf '%s\n' '{"name":"api","ready":true}' | jq '.'
+```
+
+```json
+{
+  "name": "api",
+  "ready": true
+}
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `.key` - взять поле объекта
+
+#### `.parent.key` - взять вложенное поле
+
+Точки задают путь через вложенные объекты. Если ключ отсутствует в объекте, обращение к нему возвращает `null`.
+
+<details>
+  <summary>Пример</summary>
+
+Взять значение `port` из объекта `service`.
+
+```bash
+printf '%s\n' '{"service":{"port":8080}}' | jq '.service.port'
+```
+
+```text
+8080
+```
+
+</details>
+
+#### `["key"]` - ключ со спецсимволами
+
+Для ключа с точкой, дефисом или пробелом используй квадратные скобки и строку в двойных кавычках.
+
+<details>
+  <summary>Пример</summary>
+
+Взять поле с точкой в имени ключа.
+
+```bash
+printf '%s\n' '{"service.port":8080}' | jq '.["service.port"]'
+```
+
+```text
+8080
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `.[]` - перебрать элементы массива
+
+`.[INDEX]` выбирает один элемент по индексу. Индексы начинаются с `0`. Фильтр `.[]` выдаёт все элементы по отдельности.
+
+<details>
+  <summary>Пример</summary>
+
+Первая команда выводит первый элемент, вторая — каждый элемент массива.
+
+```bash
+printf '%s\n' '["api","worker"]' | jq '.[0]'
+printf '%s\n' '["api","worker"]' | jq '.[]'
+```
+
+```json
+"api"
+"api"
+"worker"
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `|` - связать несколько фильтров
+
+```bash
+jq 'FILTER1 | FILTER2' [FILE ...]
+```
+
+Символ `|` внутри фильтра передаёт каждый результат первого выражения на вход второго. `|` между командами Bash передаёт текстовый вывод одной программы другой.
+
+<details>
+  <summary>Пример</summary>
+
+Перебрать объекты из массива `services` и взять имя каждого сервиса.
+
+```bash
+printf '%s\n' '{"services":[{"name":"api"},{"name":"worker"}]}' |
+  jq '.services[] | .name'
+```
+
+```json
+"api"
+"worker"
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `select()` - отфильтровать значения
+
+```bash
+jq '.[] | select(CONDITION)' [FILE ...]
+```
+
+`select()` пропускает входное значение, когда выполняется условие. Для сравнения используй `==`, `!=`, `>` и `>=`. Условия можно объединять через `and` и `or`.
+
+<details>
+  <summary>Пример</summary>
+
+Вывести пути запросов со статусом `5xx`.
+
+```bash
+printf '%s\n' '[{"path":"/health","status":200},{"path":"/api","status":502}]' |
+  jq -r '.[] | select(.status >= 500 and .status < 600) | .path'
+```
+
+```text
+/api
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `map()` - преобразовать элементы массива
+
+```bash
+jq 'map(FILTER)' [FILE ...]
+```
+
+`map()` применяет фильтр к каждому элементу и собирает результаты в новый массив. Внутри фильтра можно создать новый объект через фигурные скобки.
+
+<details>
+  <summary>Пример</summary>
+
+Собрать массив объектов, оставив в каждом только имя сервиса и статус.
+
+```bash
+printf '%s\n' '[{"name":"api","status":502,"node":"vm1"},{"name":"worker","status":200,"node":"vm2"}]' |
+  jq -c 'map({service: .name, status: .status})'
+```
+
+```json
+[{"service":"api","status":502},{"service":"worker","status":200}]
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `@tsv` - вывести поля таблицей
+
+```bash
+jq -r '[FIELD1, FIELD2] | @tsv' [FILE ...]
+```
+
+`@tsv` преобразует массив полей в строку с табуляцией между столбцами. Опция `-r` выводит эту строку как обычный текст.
+
+<details>
+  <summary>Пример</summary>
+
+Сделать из JSON-журнала по одному ряду на запрос. Первый столбец — HTTP-статус, второй — URL.
+
+```bash
+printf '%s\n' '{"status":502,"path":"/api"}' '{"status":200,"path":"/health"}' |
+  jq -r '[.status, .path] | @tsv'
+```
+
+```text
+502	/api
+200	/health
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-r` - вывести строки без кавычек
+
+```bash
+jq -r 'FILTER' [FILE ...]
+```
+
+`-r` (`--raw-output`) выводит строковые результаты обычным текстом. Это удобно, когда значение нужно передать другой команде или записать в переменную Bash.
+
+<details>
+  <summary>Пример</summary>
+
+Сравнить стандартный вывод строкового значения и вывод с `-r`.
+
+```bash
+printf '%s\n' '{"name":"api"}' | jq '.name'
+printf '%s\n' '{"name":"api"}' | jq -r '.name'
+```
+
+```text
+"api"
+api
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-c` - вывести компактный JSON
+
+```bash
+jq -c 'FILTER' [FILE ...]
+```
+
+`-c` (`--compact-output`) выводит каждый результат JSON на одной строке. Это удобно при обработке журналов, где одна запись занимает одну строку.
+
+<details>
+  <summary>Пример</summary>
+
+Вывести каждый объект из массива отдельной строкой.
+
+```bash
+printf '%s\n' '[{"name":"api"},{"name":"worker"}]' | jq -c '.[]'
+```
+
+```json
+{"name":"api"}
+{"name":"worker"}
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-s` - собрать вход в массив
+
+```bash
+jq -s 'FILTER' [FILE ...]
+```
+
+`-s` (`--slurp`) читает входные значения JSON в один массив и запускает фильтр для него. Это позволяет посчитать или сгруппировать все записи JSON-журнала.
+
+<details>
+  <summary>Пример</summary>
+
+Прочитать три записи, отобрать ответы `5xx` и посчитать их с помощью `length`.
+
+```bash
+printf '%s\n' '{"status":502}' '{"status":200}' '{"status":503}' |
+  jq -s 'map(select(.status >= 500 and .status < 600)) | length'
+```
+
+```text
+2
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `--arg` - передать строковую переменную
+
+```bash
+jq --arg NAME VALUE 'FILTER' [FILE ...]
+```
+
+`--arg` передаёт значение как строку. Внутри фильтра переменная доступна как `$NAME`. Значение из Bash передавай в двойных кавычках, а сам фильтр оставляй в одинарных.
+
+<details>
+  <summary>Пример</summary>
+
+Взять имя сервиса из переменной Bash и вывести его статус.
+
+```bash
+service='background worker'
+printf '%s\n' '[{"name":"api","status":200},{"name":"background worker","status":503}]' |
+  jq --arg name "$service" '.[] | select(.name == $name) | .status'
+```
+
+```text
+503
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `--argjson` - передать значение JSON
+
+```bash
+jq --argjson NAME JSON_VALUE 'FILTER' [FILE ...]
+```
+
+`--argjson` разбирает значение аргумента как JSON. Переменная сохраняет тип значения, включая число, логическое значение, массив или объект.
+
+<details>
+  <summary>Пример</summary>
+
+Передать порог как число и выбрать статусы, которые его достигают.
+
+```bash
+threshold=500
+printf '%s\n' '[200,404,502,503]' |
+  jq --argjson min "$threshold" '.[] | select(. >= $min)'
+```
+
+```text
+502
+503
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-e` - проверить результат фильтра
+
+```bash
+jq -e 'FILTER' [FILE ...]
+```
+
+`-e` (`--exit-status`) позволяет проверять результат из Bash по коду возврата. При успешной обработке код `0` означает, что последний результат отличается от `false` и `null`. Код `1` соответствует последнему результату `false` или `null`, код `4` — отсутствию результата.
+
+<details>
+  <summary>Пример</summary>
+
+Проверить готовность приложения. При `ready: false` Bash выводит код возврата `jq`.
+
+```bash
+printf '%s\n' '{"ready":false}' |
+  jq -e '.ready == true' || printf 'exit=%s\n' "$?"
+```
+
+```text
+false
+exit=1
+```
+
+</details>
+
+[Официальное руководство jq](https://jqlang.org/manual/)
