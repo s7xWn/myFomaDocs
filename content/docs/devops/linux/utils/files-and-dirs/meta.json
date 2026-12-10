@@ -1,4 +1,19 @@
 {
   "title": "Файлы и папки",
-  "icon": "Folders"
+  "icon": "Folders",
+  "pages": [
+    "...",
+    "---Создание/удаление---",
+    "cp",
+    "ln",
+    "mkdir",
+    "mv",
+    "rm",
+    "rmdir",
+    "touch",
+    "---Просмотр файлов---",
+    "cat",
+    "less",
+    "more"
+  ]
 }
