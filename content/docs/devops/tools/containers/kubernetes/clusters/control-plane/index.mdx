@@ -1,0 +1,37 @@
+---
+title: "Control plane"
+---
+
+import { ComponentListCard } from "@/components/component-list-card";
+import { KubernetesClusterDiagram } from "@/components/kubernetes-cluster-diagram";
+
+<KubernetesClusterDiagram />
+
+## Компоненты кластера
+
+<ComponentListCard
+  title="Control plane"
+  icon="⎈"
+  items={[
+    {
+      id: "api-server",
+      label: <a href="/docs/devops/tools/containers/kubernetes/clusters/control-plane/kube-apiserver">API server</a>,
+      description: "принимает запросы к Kubernetes API",
+    },
+    {
+      id: "etcd",
+      label: <a href="/docs/devops/tools/containers/kubernetes/clusters/control-plane/etcd">etcd</a>,
+      description: "хранит состояние кластера",
+    },
+    {
+      id: "scheduler",
+      label: <a href="/docs/devops/tools/containers/kubernetes/clusters/control-plane/kube-scheduler">scheduler</a>,
+      description: "выбирает узел для Pod",
+    },
+    {
+      id: "controllers",
+      label: <a href="/docs/devops/tools/containers/kubernetes/clusters/control-plane/controllers">контроллеры</a>,
+      description: "сверяют состояние с заданным",
+    },
+  ]}
+/>

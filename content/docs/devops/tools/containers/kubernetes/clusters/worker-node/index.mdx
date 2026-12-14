@@ -1,0 +1,44 @@
+---
+title: "Worker node"
+---
+
+import { Server } from "lucide-react";
+import { ComponentListCard } from "@/components/component-list-card";
+import { KubernetesClusterDiagram } from "@/components/kubernetes-cluster-diagram";
+
+<KubernetesClusterDiagram />
+
+Worker node (рабочий узел) — это физическая или виртуальная машина в кластере Kubernetes, на которой работают Pod’ы приложений. На одном узле могут работать несколько Pod’ов.
+
+Когда `kube-scheduler` назначает Pod рабочему узлу, `kubelet` на этом узле получает назначение через `kube-apiserver` и поручает среде выполнения контейнеров, например `containerd`, запустить контейнеры Pod. Затем `kubelet` следит за их состоянием и сообщает его в API Server.
+
+Например, для Deployment с тремя репликами scheduler может распределить три Pod’а по разным рабочим узлам или разместить несколько на одном узле, если это позволяют ресурсы и правила размещения.
+
+## Компоненты рабочего узла
+
+<ComponentListCard
+  title="Worker nodes"
+  icon={<Server size={16} />}
+  items={[
+    {
+      id: "kubelet",
+      label: <a href="/docs/devops/tools/containers/kubernetes/clusters/worker-node/kubelet">kubelet</a>,
+      description: "следит за Pod на своей ноде",
+    },
+    {
+      id: "container-runtime",
+      label: "container runtime",
+      description: "запускает контейнеры",
+    },
+    {
+      id: "cni",
+      label: "CNI-плагин",
+      description: "подключает Pod к сети",
+    },
+    {
+      id: "kube-proxy",
+      label: "kube-proxy",
+      description: "настраивает сеть для Service",
+    },
+  ]}
+/>

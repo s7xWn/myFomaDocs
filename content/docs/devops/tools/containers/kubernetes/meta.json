@@ -1,5 +1,7 @@
 {
   "pages": [
+    "...clusters",
+    "--- ---",
     "commands-kubectl",
     "manifests",
     "probe",
