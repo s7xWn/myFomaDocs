@@ -1,0 +1,16 @@
+---
+title: "ReplicaSet"
+description: "ReplicaSet относится к Control Plane."
+---
+
+ReplicaSet — объект Kubernetes, который **поддерживает** заданное **количество** реплик **Pod**.
+Если Pod удалится, ReplicaSet создаст замену по своему шаблону. Если число реплик уменьшить, он удалит лишние Pod.
+
+Сам ReplicaSet — это API-объект Kubernetes, состояние которого хранится в `etcd`.
+За нужным числом реплик следит контроллер ReplicaSet внутри `kube-controller-manager`.
+
+Отправляет команды на [API Server](../index.mdx). [Kubelet](../../worker-node/kubelet.mdx) выполнит команды.
+
+Когда ты меняешь образ с `user-service:1.0` на `user-service:1.1`, Deployment создаёт новый ReplicaSet
+и при постепенном обновлении увеличивает число его реплик, одновременно уменьшая число реплик старого.
+**ReplicaSet** отвечает за количество Pod своей версии, а **Deployment** управляет переходом между версиями.

@@ -6,7 +6,6 @@
     "...objects",
     "--- ---",
     "commands-kubectl",
-    "manifests",
     "probe",
     "kubernetes-service",
     "service-discovery",

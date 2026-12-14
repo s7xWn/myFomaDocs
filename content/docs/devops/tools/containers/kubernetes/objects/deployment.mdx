@@ -1,3 +1,41 @@
 ---
 title: "Deployment"
+description: "Запуск. Восстановление. Обновление."
 ---
+
+Deployment — объект Kubernetes, который управляет запуском, масштабированием и обновлением приложения. В нём ты задаёшь шаблон Pod и желаемое число реплик. Kubernetes поддерживает это состояние.
+
+**Цепочка управления выглядит так: Deployment → ReplicaSet → Pod.** <br/>
+Deployment управляет версиями шаблона и их развёртыванием, а ReplicaSet поддерживает нужное число Pod для своей версии.
+
+<details>
+  <summary>Пример</summary>
+
+```yaml title="deployment.yaml"
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-service
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: user-service
+  template:
+    metadata:
+      labels:
+        app: user-service
+    spec:
+      containers:
+        - name: api
+          image: user-service:1.0
+```
+
+</details>
+
+Применяет манифест из файла `deployment.yaml` к кластеру Kubernetes, выбранному в текущем контексте `kubectl`.<br/>
+Флаг `-f` указывает, из какого файла читать манифест.
+
+```bash
+kubectl apply -f deployment.yaml
+```
