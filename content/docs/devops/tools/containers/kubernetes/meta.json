@@ -1,6 +1,9 @@
 {
   "pages": [
+    "---Компоненты кластера---",
     "...clusters",
+    "---Объекты Kubernetes API---",
+    "...objects",
     "--- ---",
     "commands-kubectl",
     "manifests",
