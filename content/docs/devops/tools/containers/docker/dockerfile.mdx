@@ -96,6 +96,34 @@ CMD ["echo", "Hello from Docker"]
 
 <div className="hr-decor">✦</div>
 
+## `ENTRYPOINT`
+
+`ENTRYPOINT` задаёт программу, которую Docker запускает при старте контейнера. В exec-форме `ENTRYPOINT ["программа", "аргумент"]` первый элемент JSON-массива — имя программы, а остальные элементы — её аргументы. Docker запускает программу напрямую.
+
+`CMD` в exec-форме задаёт аргументы по умолчанию, которые Docker добавляет после аргументов из `ENTRYPOINT`. Аргументы после имени образа в `docker run` заменяют значения из `CMD`.
+
+```dockerfile
+FROM alpine:3.21
+ENTRYPOINT ["echo", "Message:"]
+CMD ["Hello from Docker"]
+```
+
+```bash
+docker build -t entrypoint-demo .
+docker run --rm entrypoint-demo               # Message: Hello from Docker
+docker run --rm entrypoint-demo "Hi there"    # Message: Hi there
+```
+
+В shell-форме, например `ENTRYPOINT echo "$HOSTNAME"`, Docker по умолчанию запускает команду через `/bin/sh -c` в Linux-образах. Для передачи аргументов из `CMD` или `docker run` используйте exec-форму.
+
+Чтобы при запуске выбрать другую программу, передайте флаг `--entrypoint` перед именем образа.
+
+```bash
+docker run --rm --entrypoint uname entrypoint-demo -s  # Linux
+```
+
+<div className="hr-decor">✦</div>
+
 ## Multi-stage build
 
 Multi-stage build - это подход, при котором Docker-образ собирается в два этапа (или более), чтобы итоговый образ был меньше, безопаснее и не содержал лишних инструментов для сборки.
