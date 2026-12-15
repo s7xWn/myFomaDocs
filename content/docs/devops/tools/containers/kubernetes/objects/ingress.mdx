@@ -1,3 +1,18 @@
 ---
 title: "Ingress"
 ---
+
+Ingress — объект Kubernetes, который задаёт правила маршрутизации входящих HTTP- и HTTPS-запросов к Service. Он выбирает Service по доменному имени и пути запроса.
+
+<details>
+  <summary>Пример</summary>
+
+Для `example.com` можно настроить два правила:
+
+- `/api` → `user-service`
+- `/` → `frontend-service`
+
+</details>
+
+Ingress описывает правила, а Ingress Controller их выполняет — принимает запросы и направляет их к нужному приложению.
+Поэтому для работы Ingress в кластере нужен Ingress Controller.
