@@ -7,9 +7,10 @@
     "thread",
     "users-groups-perms",
     "command",
-    "firewall",
     "--- ---",
     "utils",
+    "firewall",
+    "ssh",
     "--- ---",
     "..."
   ]
