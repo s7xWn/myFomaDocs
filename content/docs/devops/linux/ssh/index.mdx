@@ -43,6 +43,8 @@ ssh -i ~/.ssh/id_ed25519 -p PORT user@server
 ssh-copy-id -i ~/.ssh/work_ed25519.pub -p PORT user@server
 ```
 
+`ssh-copy-id` добавит публичный ключ отдельной строкой в `~/.ssh/authorized_keys` (домашний каталог пользователя)
+
 <div className="hr-decor">✦</div>
 
 ## Создание ключа - `ssh-keygen`
