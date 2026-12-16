@@ -1,0 +1,84 @@
+---
+title: "Настройка"
+---
+
+На Linux входящими SSH-подключениями управляет служба `sshd`.
+
+Она читает `/etc/ssh/sshd_config` и файлы, подключённые через Include, например `/etc/ssh/sshd_config.d/*.conf`
+
+_Для большинства параметров действует первое прочитанное значение, поэтому порядок файлов имеет значение._
+
+<div className="hr-decor">✦</div>
+
+## Команды - `sshd`
+
+### `-t` - проверить конфигурацию
+
+```bash
+sudo sshd -t
+```
+
+<hr />
+
+### `-T` - показать итоговые настройки
+
+```bash
+sudo sshd -T
+```
+
+<div className="hr-decor">✦</div>
+
+## Параметры
+
+### `Port`, `ListenAddress`
+
+На каком порту и сетевых адресах сервер принимает подключения.
+
+<hr />
+
+### `AllowUsers`, `AllowGroups`
+
+Какие пользователи или группы могут входить. Если заданы оба параметра, должны выполняться оба условия.
+
+<hr />
+
+### `PasswordAuthentication`, `KbdInteractiveAuthentication`
+
+Разрешены ли вход по паролю и интерактивная проверка, например ввод одноразового кода.
+
+<hr />
+
+### `PermitRootLogin`
+
+Разрешён ли прямой вход под `root`.
+
+- `no` запрещает его
+- `prohibit-password` разрешает вход по ключу и отключает для root парольную и интерактивную проверку.
+
+<hr />
+
+### `AuthorizedKeysFile`, `AuthorizedKeysCommand`
+
+Где искать публичные ключи выбранного пользователя: в файлах или через программу поиска.
+
+<hr />
+
+### `Match`
+
+Задаёт отдельные правила для пользователя, группы или IP-адреса клиента.
+
+<div className="hr-decor">✦</div>
+
+## Примеры
+
+Пример входа по ключу, включая `root`
+
+```
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin prohibit-password
+```
+
+При таком сценарии публичный ключ для `root` обычно добавляют в `/root/.ssh/authorized_keys`, а для `alice` — в `/home/alice/.ssh/authorized_keys`.
+Перед отключением входа по паролю проверьте, что вход по ключу уже работает для нужной учётной записи.
