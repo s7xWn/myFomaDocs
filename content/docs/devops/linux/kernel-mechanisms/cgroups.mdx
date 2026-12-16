@@ -38,3 +38,14 @@ stat -fc %T /sys/fs/cgroup
 В cgroups v2 строка вида `0::/some-group` содержит путь группы. Если `stat` выводит `cgroup2fs`, дерево v2 смонтировано по адресу `/sys/fs/cgroup`. [Справка `cgroups(7)`](https://man7.org/linux/man-pages/man7/cgroups.7.html)
 
 Видимость процессов, сети и точек монтирования задают [namespaces](/docs/devops/linux/kernel-mechanisms/namespaces).
+
+<hr />
+
+Путь к самой cgroup запущенного контейнера можно посмотреть на Linux-хосте, где работает Docker Engine.
+
+```bash
+pid=$(docker inspect --format '{{.State.Pid}}' containername)
+cat "/proc/$pid/cgroup"
+```
+
+В cgroups v2 вывод выглядит примерно так: `0::/system.slice/docker-….scope`. Часть после `0::` — путь группы в дереве cgroups.
