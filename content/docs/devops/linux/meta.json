@@ -5,6 +5,7 @@
     "filesystem",
     "process",
     "thread",
+    "kernel-mechanisms",
     "users-groups-perms",
     "command",
     "--- ---",
