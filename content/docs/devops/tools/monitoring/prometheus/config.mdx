@@ -1,0 +1,27 @@
+---
+title: "Конфигурация"
+---
+
+Основной конфиг Prometheus — `prometheus.yml`.
+
+<div className="hr-decor">✦</div>
+
+## Расположение конфига
+
+Путь задаётся флагом `--config.file`. Если флаг не указан, Prometheus ищет файл в рабочей директории процесса.
+
+- Debian 12, установка из пакета — `/etc/prometheus/prometheus.yml`
+- Официальный Docker-образ — `/etc/prometheus/prometheus.yml` внутри контейнера. Свой файл с хоста можно смонтировать по этому пути
+
+У запущенного экземпляра путь можно проверить через `/api/v1/status/flags`, поле `data["config.file"]`.
+А `/api/v1/status/config` показывает конфигурацию, которую Prometheus уже загрузил.
+
+```bash
+# Путь к файлу конфигурации
+curl -fsS http://127.0.0.1:9090/api/v1/status/flags \
+  | jq -r '.data["config.file"]'
+
+# Конфигурация, которую Prometheus загрузил
+curl -fsS http://127.0.0.1:9090/api/v1/status/config \
+  | jq -r '.data.yaml'
+```

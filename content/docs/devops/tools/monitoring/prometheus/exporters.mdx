@@ -1,0 +1,27 @@
+---
+title: "Exporters"
+---
+
+Exporter (экспортёр) — компонент, который получает метрики от системы и публикует их в формате Prometheus.
+Обычно экспортёр предоставляет HTTP-эндпоинт `/metrics`, а Prometheus опрашивает его по расписанию.
+
+- Node Exporter читает данные Linux о CPU, памяти, дисках и сети.
+- Postgres Exporter запрашивает статистику PostgreSQL, например число подключений и транзакций.
+- Nginx Exporter
+
+<div className="hr-decor">✦</div>
+
+## Discovery vs Exporters
+
+Service Discovery отвечает на вопрос «куда идти за метриками?», а Exporter — «какие метрики доступны по этому адресу?».
+
+- Service Discovery находит адреса целей для опроса и обновляет их список, когда инфраструктура меняется.
+- Exporter получает метрики от системы и публикует их на `/metrics` в формате Prometheus.
+
+<details>
+  <summary>Пример</summary>
+
+В Kubernetes Prometheus через Service Discovery находит адреса подов Node Exporter.
+Затем он опрашивает `/metrics` каждого экспортёра и получает метрики Linux-узлов — CPU, память, диски и сеть.
+
+</details>
