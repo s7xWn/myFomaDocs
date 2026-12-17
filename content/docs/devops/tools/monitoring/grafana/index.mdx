@@ -1,0 +1,71 @@
+---
+title: "Grafana"
+---
+
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+
+Grafana — это платформа с открытым исходным кодом для мониторинга и анализа данных.
+Она подключается к источникам данных и отображает метрики, логи и трассировки в виде графиков, таблиц и других панелей на дашбордах.
+В Grafana также можно настроить оповещения, например при росте числа ошибок.
+
+<div className="hr-decor">✦</div>
+
+## Преимущества
+
+1. Предупреждает о проблемах раньше пользователей. <br/>
+   _Назревает проблема, мы узнали об этом сейчас, а не когда она привела к последствия._
+2. Мониторинг помогает найти узкие места. <br/>
+   _Условно у нас тормозит база, мы смотрим метрики и находим какой-нибудь запрос, который жрет все ресурсы, берем и сразу быстро фиксим._
+3. Данные для планирования. <br/>
+   _Мы можем увидеть, что нагрузка растет, например, на 20% каждый месяц, значит, через условно 3 месяца нужно масштабироваться, не наугад, а по факту._
+
+Ну и конечно, мониторинг дает спокойствие, потому что вместо того, чтобы каждые 5 минут заходить на сервер и проверять, а все ли окей, мы спокойно занимаемся своими делами, а если что-то не так, система сама нам об этом скажет.
+
+<div className="hr-decor">✦</div>
+
+## Установка
+
+Grafana Enterprise имеет смысл выбрать, если тебе нужны функции по коммерческой лицензии, например Enterprise-плагины. Без платной лицензии в этой сборке доступны все функции OSS. Если уже установлена Enterprise, можно оставить её.
+
+### Linux (Ubuntu / Debian)
+
+```bash
+sudo apt update
+sudo apt install -y wget ca-certificates
+```
+
+```bash
+sudo apt-get install -y adduser libfontconfig1 musl
+```
+
+<Tabs items={['Yandex']}>
+  <Tab value='Yandex'>
+
+    ```bash
+    pkg=grafana_13.4.0_47910217634_linux_amd64.deb
+    base=https://mirror.yandex.ru/mirrors/packages.grafana.com/oss/deb/pool/main/g/grafana
+
+    wget -O "$pkg" "$base/$pkg" &&
+    printf '%s  %s\n' '9166bed5a2579e2f03d21b346b39aca4a5ea9ff622427f47f2442b6d751d887d' "$pkg" |
+    sha256sum -c - &&
+    sudo apt install "./$pkg"
+    ```
+
+  </Tab>
+</Tabs>
+
+Открыть
+
+```bash
+sudo nano /etc/grafana/grafana.ini.
+```
+
+В существующей секции `[server]` замени строку `;http_addr =` на `http_addr = 127.0.0.1`. Это ограничит доступ к порту Grafana самим сервером.
+
+```bash
+sudo systemctl enable grafana-server
+sudo systemctl restart grafana-server
+sudo systemctl status grafana-server --no-pager
+```
+
+При первом входе: `admin` как логин и пароль
