@@ -1,4 +1,5 @@
 {
-  "titile": "Сеть",
-  "icon": "EthernetPort"
+  "title": "Сеть",
+  "icon": "EthernetPort",
+  "pages": ["ip", "ss", "ping", "ifconfig", "curl", "wget", "ssh", "scp", "..."]
 }

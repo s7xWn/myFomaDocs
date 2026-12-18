@@ -1,0 +1,254 @@
+---
+title: "curl - отправка запросов и передача данных"
+---
+
+`curl` — утилита для передачи данных по URL. Используется для работы с HTTP API, проверки доступности веб-сервисов и загрузки файлов. Поддерживает HTTP, HTTPS, FTP и другие протоколы.
+
+```bash
+curl [options] URL
+```
+
+По умолчанию при обращении по HTTP/HTTPS выполняется GET-запрос, тело ответа выводится в стандартный вывод.
+
+```bash
+curl https://example.com
+```
+
+<div className="hr-decor">✦</div>
+
+## `-I` / `--head` - получить HTTP-заголовки
+
+```bash
+curl -I https://example.com
+```
+
+Отправляет HTTP-запрос методом HEAD. Удобно посмотреть код ответа, тип содержимого и другие заголовки.
+
+<details>
+  <summary>Пример ответа</summary>
+
+```text
+HTTP/2 200
+content-type: text/html
+cache-control: max-age=3600
+```
+
+</details>
+
+### `-i` / `--include` - добавить заголовки в вывод
+
+```bash
+curl -i https://example.com
+```
+
+Выводит заголовки ответа вместе с его телом. Метод запроса остаётся GET, если другие параметры его не изменяют.
+
+<div className="hr-decor">✦</div>
+
+## `-L` / `--location` - следовать перенаправлениям
+
+```bash
+curl -L http://example.com
+```
+
+Следует HTTP-редиректам по заголовку `Location`. Например, при перенаправлении с HTTP на HTTPS.
+
+<div className="hr-decor">✦</div>
+
+## `-o` / `--output` - сохранить ответ в файл
+
+```bash
+curl -o page.html https://example.com
+```
+
+Сохраняет тело ответа в файл с указанным именем.
+
+### `-O` / `--remote-name` - использовать имя из URL
+
+```bash
+curl -O https://example.com/archive.tar.gz
+```
+
+Сохраняет данные в текущий каталог с именем `archive.tar.gz`.
+
+### `-C -` / `--continue-at -` - продолжить загрузку
+
+```bash
+curl -C - -O https://example.com/archive.tar.gz
+```
+
+Определяет позицию продолжения по размеру существующего локального файла. Для HTTP сервер должен поддерживать соответствующие запросы диапазонов (Range).
+
+<div className="hr-decor">✦</div>
+
+## `-H` / `--header` - добавить заголовок запроса
+
+```bash
+curl -H 'Accept: application/json' https://api.example.com/items
+```
+
+Передаёт HTTP-заголовок. Чтобы отправить несколько заголовков, укажи `-H` несколько раз.
+
+<div className="hr-decor">✦</div>
+
+## `-d` / `--data` - отправить данные
+
+```bash
+curl -d 'name=alice&role=reader' https://api.example.com/users
+```
+
+При использовании `-d` `curl` по умолчанию отправляет POST-запрос с типом содержимого `application/x-www-form-urlencoded`.
+
+<details>
+  <summary>Пример отправки JSON</summary>
+
+```bash
+curl -H 'Content-Type: application/json' \
+  -d '{"name":"alice","role":"reader"}' \
+  https://api.example.com/users
+```
+
+Тело запроса также можно прочитать из файла.
+
+```bash
+curl -H 'Content-Type: application/json' \
+  --data-binary @request.json \
+  https://api.example.com/users
+```
+
+</details>
+
+### `-G` / `--get` - передать данные в параметрах URL
+
+```bash
+curl -G --data-urlencode 'q=hello world' https://api.example.com/search
+```
+
+Отправляет данные в query string GET-запроса. `--data-urlencode` кодирует значение параметра для URL.
+
+<div className="hr-decor">✦</div>
+
+## `-X` / `--request` - указать HTTP-метод
+
+```bash
+curl -X PATCH \
+  -H 'Content-Type: application/json' \
+  -d '{"status":"active"}' \
+  https://api.example.com/users/1
+```
+
+Задаёт имя HTTP-метода явно. Для обычного POST-запроса с `-d` дополнительный `-X POST` избыточен. Параметр `-X` меняет именно имя метода, остальные свойства запроса определяются другими параметрами.
+
+<div className="hr-decor">✦</div>
+
+## `-F` / `--form` - отправить multipart-форму
+
+```bash
+curl -F 'file=@report.pdf' \
+  -F 'description=Monthly report' \
+  https://api.example.com/upload
+```
+
+Формирует POST-запрос с типом `multipart/form-data`. Символ `@` указывает, что данные поля нужно прочитать из файла.
+
+<div className="hr-decor">✦</div>
+
+## `-u` / `--user` - указать пользователя для аутентификации
+
+```bash
+curl -u alice https://api.example.com/private
+```
+
+Если передано только имя пользователя, `curl` запросит пароль. Для HTTP по умолчанию используется Basic-аутентификация. HTTPS защищает данные аутентификации при передаче.
+
+<div className="hr-decor">✦</div>
+
+## `-s` / `--silent` - тихий режим
+
+```bash
+curl -s https://api.example.com/status
+```
+
+Скрывает индикатор прогресса и сообщения об ошибках. Тело ответа остаётся в выводе.
+
+### `-S` / `--show-error` - показывать ошибки
+
+```bash
+curl -sS https://api.example.com/status
+```
+
+В сочетании с `-s` оставляет сообщения об ошибках.
+
+### `-f` / `--fail` - ошибка при HTTP 4xx/5xx
+
+```bash
+curl -fsS https://api.example.com/health
+```
+
+Обычно `curl` возвращает успешный код завершения, если смог получить HTTP-ответ, включая ответ со статусом `404` или `500`. `-f` заставляет команду вернуть ошибку при HTTP-статусе от `400`, скрывая тело такого ответа. `--fail-with-body` позволяет сохранить тело и также вернуть ошибку.
+
+<div className="hr-decor">✦</div>
+
+## `-v` / `--verbose` - диагностика запроса
+
+```bash
+curl -v https://example.com
+```
+
+Показывает сведения о DNS, установлении соединения, TLS и HTTP-заголовках. Диагностический вывод может содержать данные аутентификации.
+
+<div className="hr-decor">✦</div>
+
+## `-k` / `--insecure` - отключить проверку TLS-сертификата
+
+```bash
+curl -k https://example.com
+```
+
+Позволяет установить TLS-соединение без проверки подлинности сертификата сервера. Используется при диагностике проблем с сертификатами, при этом теряется проверка подлинности удалённого узла.
+
+### `--cacert` - указать доверенный сертификат CA
+
+```bash
+curl --cacert ./ca.pem https://example.com
+```
+
+Использует указанный файл сертификатов центра сертификации для проверки TLS-сертификата сервера.
+
+<div className="hr-decor">✦</div>
+
+## `--connect-timeout` / `--max-time` - ограничить время запроса
+
+```bash
+curl --connect-timeout 5 --max-time 20 https://example.com
+```
+
+- `--connect-timeout` — максимальное время фазы установления соединения, включая DNS и необходимые рукопожатия.
+- `--max-time` — максимальное время всей операции в секундах.
+
+<div className="hr-decor">✦</div>
+
+## `-w` / `--write-out` - вывести информацию о запросе
+
+```bash
+curl -sS -o /dev/null -w '%{http_code}\n' https://example.com
+```
+
+Выводит код HTTP-ответа. С помощью `-o /dev/null` тело ответа отбрасывается.
+
+<details>
+  <summary>Пример диагностики задержки</summary>
+
+```bash
+curl -sS -o /dev/null \
+  -w 'HTTP: %{http_code}\nDNS: %{time_namelookup}s\nTotal: %{time_total}s\n' \
+  https://example.com
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## Ссылки
+
+- [Документация curl](https://curl.se/docs/manpage.html)

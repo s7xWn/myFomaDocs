@@ -1,0 +1,181 @@
+---
+title: "wget - загрузка файлов из сети"
+---
+
+`wget` — утилита GNU для загрузки файлов по HTTP, HTTPS и FTP. Поддерживает повторные попытки, продолжение прерванной загрузки и рекурсивную загрузку файлов.
+
+```bash
+wget [options] URL...
+```
+
+По умолчанию сохраняет полученные данные в файл в текущем каталоге.
+
+```bash
+wget https://example.com/archive.tar.gz
+```
+
+<div className="hr-decor">✦</div>
+
+## `-O` / `--output-document` - задать имя файла
+
+```bash
+wget -O archive.tar.gz https://example.com/download
+```
+
+Сохраняет данные в файл с указанным именем. Существующий файл будет перезаписан. Значение `-` направляет данные в стандартный вывод.
+
+```bash
+wget -qO- https://example.com
+```
+
+<div className="hr-decor">✦</div>
+
+## `-P` / `--directory-prefix` - выбрать каталог
+
+```bash
+wget -P ./downloads https://example.com/archive.tar.gz
+```
+
+Загружает файл в каталог `downloads`.
+
+<div className="hr-decor">✦</div>
+
+## `-c` / `--continue` - продолжить загрузку
+
+```bash
+wget -c https://example.com/archive.tar.gz
+```
+
+Продолжает ранее начатую загрузку на основе размера локального файла, если сервер поддерживает продолжение передачи. Локальная часть файла должна соответствовать текущему содержимому на сервере.
+
+<div className="hr-decor">✦</div>
+
+## `-i` / `--input-file` - загрузить список URL
+
+```bash
+wget -i urls.txt
+```
+
+Читает список URL из файла. В обычном текстовом списке каждый URL указывают на отдельной строке.
+
+<details>
+  <summary>Пример urls.txt</summary>
+
+```text
+https://example.com/file1.zip
+https://example.com/file2.zip
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-q` / `--quiet` - тихий режим
+
+```bash
+wget -q https://example.com/archive.tar.gz
+```
+
+Отключает диагностический вывод.
+
+### `-nv` / `--no-verbose` - сокращённый вывод
+
+```bash
+wget -nv https://example.com/archive.tar.gz
+```
+
+Оставляет основные сведения о загрузке и ошибках.
+
+<div className="hr-decor">✦</div>
+
+## `-b` / `--background` - загрузка в фоне
+
+```bash
+wget -b -o download.log https://example.com/archive.tar.gz
+```
+
+Переводит работу `wget` в фоновый режим. Опция `-o` записывает журнал работы в указанный файл. Без неё в фоновом режиме используется файл `wget-log` (или свободное имя с числовым суффиксом).
+
+<div className="hr-decor">✦</div>
+
+## `--spider` - проверить доступность ресурса
+
+```bash
+wget --spider https://example.com
+```
+
+Проверяет доступность указанного URL без сохранения его содержимого.
+
+### `-S` / `--server-response` - показать ответ сервера
+
+```bash
+wget --spider -S https://example.com
+```
+
+Показывает HTTP-заголовки ответа или служебные ответы других поддерживаемых протоколов.
+
+<div className="hr-decor">✦</div>
+
+## `-t` / `--tries` - количество попыток
+
+```bash
+wget --tries=3 https://example.com/archive.tar.gz
+```
+
+Ограничивает количество попыток загрузки при устранимых ошибках.
+
+### `-T` / `--timeout` - тайм-аут сетевых операций
+
+```bash
+wget --timeout=10 https://example.com/archive.tar.gz
+```
+
+Устанавливает тайм-ауты DNS, соединения и чтения в секундах. Тайм-аут чтения ограничивает продолжительность ожидания данных между операциями чтения.
+
+### `--limit-rate` - ограничить скорость
+
+```bash
+wget --limit-rate=1m https://example.com/archive.tar.gz
+```
+
+Ограничивает скорость загрузки. Суффиксы `k` и `m` обозначают множители 1024 и 1024² байт в секунду.
+
+<div className="hr-decor">✦</div>
+
+## `-N` / `--timestamping` - обновлять файлы по дате изменения
+
+```bash
+wget -N https://example.com/archive.tar.gz
+```
+
+Использует время изменения и размер файлов для определения необходимости повторной загрузки, если сервер предоставляет нужную информацию.
+
+<div className="hr-decor">✦</div>
+
+## `-r` / `--recursive` - рекурсивная загрузка
+
+```bash
+wget -r -l 1 -np https://example.com/docs/
+```
+
+Загружает документы и связанные с ними ресурсы, переходя по найденным ссылкам.
+
+- `-l 1` — ограничивает глубину рекурсии одним уровнем.
+- `-np` — запрещает подниматься в родительский каталог URL.
+
+<details>
+  <summary>Пример загрузки только PDF</summary>
+
+```bash
+wget -r -l 2 -np -A pdf https://example.com/docs/
+```
+
+`-A` задаёт список расширений или шаблонов принимаемых файлов.
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## Ссылки
+
+- [Руководство GNU Wget](https://www.gnu.org/software/wget/manual/wget.html)

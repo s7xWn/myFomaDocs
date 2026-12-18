@@ -1,0 +1,160 @@
+---
+title: "scp - копирование файлов через SSH"
+---
+
+`scp` (secure copy) — утилита OpenSSH для копирования файлов и каталогов между компьютерами по зашифрованному SSH-соединению. Начиная с OpenSSH 9.0, по умолчанию использует протокол SFTP для передачи файлов.
+
+```bash
+scp [options] SOURCE... DESTINATION
+```
+
+У удалённого источника или назначения указывают пользователя, имя хоста и путь в формате `user@host:path`. Относительный путь на сервере отсчитывается от домашнего каталога пользователя.
+
+<div className="hr-decor">✦</div>
+
+## Копирование на сервер
+
+```bash
+scp ./report.pdf alice@server.example.com:/home/alice/
+```
+
+Копирует локальный файл `report.pdf` в домашний каталог пользователя `alice` на удалённом сервере.
+
+### Копирование с сервера
+
+```bash
+scp alice@server.example.com:/var/log/app.log ./
+```
+
+Загружает файл `app.log` с сервера в текущий локальный каталог.
+
+### Копирование нескольких файлов
+
+```bash
+scp file1.txt file2.txt alice@server.example.com:/home/alice/
+```
+
+Копирует оба файла в указанный каталог на сервере. Если файл с таким же именем уже существует в каталоге назначения, его содержимое может быть перезаписано.
+
+<div className="hr-decor">✦</div>
+
+## `-r` - рекурсивное копирование каталога
+
+```bash
+scp -r ./project alice@server.example.com:/home/alice/
+```
+
+Копирует каталог `project` вместе со всеми вложенными файлами и каталогами. При рекурсивном копировании `scp` следует по символическим ссылкам.
+
+<details>
+  <summary>Пример загрузки каталога с сервера</summary>
+
+```bash
+scp -r alice@server.example.com:/home/alice/project ./
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-P` - указать порт SSH
+
+```bash
+scp -P 2222 report.pdf alice@server.example.com:/home/alice/
+```
+
+Выбирает порт подключения к SSH-серверу. В `scp` для порта используется заглавная `-P`, в [`ssh`](./ssh.mdx) — строчная `-p`.
+
+### `-p` - сохранить права и время файлов
+
+```bash
+scp -p report.pdf alice@server.example.com:/home/alice/
+```
+
+Сохраняет режим доступа (права файла), время последнего изменения и время последнего доступа источника.
+
+<div className="hr-decor">✦</div>
+
+## `-i` - выбрать приватный ключ
+
+```bash
+scp -i ~/.ssh/work_ed25519 report.pdf alice@server.example.com:/home/alice/
+```
+
+Выбирает SSH-ключ для аутентификации. Используются те же механизмы ключей и проверки сервера, что и при обычном подключении через `ssh`.
+
+<details>
+  <summary>Пример с нестандартным портом</summary>
+
+```bash
+scp -P 2222 -i ~/.ssh/work_ed25519 report.pdf alice@server.example.com:/home/alice/
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-C` - включить сжатие
+
+```bash
+scp -C app.log alice@server.example.com:/home/alice/
+```
+
+Включает сжатие данных на уровне SSH. Может быть полезно при передаче больших текстовых файлов через медленные сети.
+
+<div className="hr-decor">✦</div>
+
+## `-l` - ограничить скорость
+
+```bash
+scp -l 8000 archive.tar.gz alice@server.example.com:/home/alice/
+```
+
+Задаёт ограничение скорости в Кбит/с.
+
+<div className="hr-decor">✦</div>
+
+## `-v` - подробный вывод
+
+```bash
+scp -v report.pdf alice@server.example.com:/home/alice/
+```
+
+Показывает диагностическую информацию о подключении и передаче файлов. Опция `-q` включает тихий режим.
+
+<div className="hr-decor">✦</div>
+
+## `-J` - копировать через промежуточный сервер
+
+```bash
+scp -J alice@bastion.example.com report.pdf alice@internal.example.com:/home/alice/
+```
+
+Использует промежуточный SSH-сервер для соединения с целевым узлом.
+
+<div className="hr-decor">✦</div>
+
+## Использование `~/.ssh/config`
+
+`scp` использует [конфигурацию SSH-клиента](../../ssh/local.mdx), поэтому можно обращаться к серверу по настроенному имени `Host`.
+
+```bash
+scp report.pdf myserver:/home/alice/
+scp myserver:/home/alice/report.pdf ./
+```
+
+<div className="hr-decor">✦</div>
+
+## `-O` - использовать старый протокол SCP
+
+```bash
+scp -O report.pdf alice@server.example.com:/home/alice/
+```
+
+Переключает OpenSSH `scp` на устаревший протокол SCP. Может потребоваться для совместимости со старым SSH-сервером без поддержки SFTP.
+
+<div className="hr-decor">✦</div>
+
+## Ссылки
+
+- [Справочная страница scp(1)](https://man.openbsd.org/scp)
