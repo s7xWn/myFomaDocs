@@ -1,0 +1,159 @@
+---
+title: "file - определение типа файла"
+---
+
+`file` — утилита для определения типа файла по его содержимому и свойствам файловой системы. Она распознаёт текстовые файлы, исполняемые программы, изображения, архивы и другие форматы.
+
+```bash
+file [options] FILE...
+```
+
+Для распознавания форматов `file` использует сигнатуры (magic bytes) и другие признаки содержимого. Расширение файла может не совпадать с его реальным форматом.
+
+<details>
+  <summary>Пример</summary>
+
+Проверить несколько файлов за один запуск.
+
+```bash
+file report.pdf image.png readme.txt
+```
+
+Возможный результат
+
+```text
+report.pdf: PDF document, version 1.7
+image.png:  PNG image data, 800 x 600, 8-bit/color RGB, non-interlaced
+readme.txt: UTF-8 Unicode text
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-b` - убрать имя файла из вывода
+
+```bash
+file -b FILE
+```
+
+Выводит только описание типа файла. Удобно при использовании команды в скриптах.
+
+<details>
+  <summary>Пример</summary>
+
+```bash
+file -b report.pdf
+```
+
+```text
+PDF document, version 1.7
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-i` - показать MIME-тип и кодировку
+
+```bash
+file -i FILE
+```
+
+Выводит MIME-тип и предполагаемую кодировку файла. Например, для текстового файла в UTF-8 результат может выглядеть так.
+
+```text
+readme.txt: text/plain; charset=utf-8
+```
+
+### `--mime-type` - только MIME-тип
+
+```bash
+file -b --mime-type image.png
+```
+
+```text
+image/png
+```
+
+### `--mime-encoding` - только кодировка
+
+```bash
+file -b --mime-encoding readme.txt
+```
+
+```text
+utf-8
+```
+
+<div className="hr-decor">✦</div>
+
+## `-L` - перейти по символической ссылке
+
+```bash
+file -L FILE
+```
+
+Определяет тип объекта, на который указывает символическая ссылка. Опция `-h` позволяет проверить саму ссылку.
+
+<details>
+  <summary>Пример</summary>
+
+```bash
+ln -s report.pdf report-link
+file -h report-link
+file -L report-link
+```
+
+```text
+report-link: symbolic link to report.pdf
+report-link: PDF document, version 1.7
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-z` - проверить сжатый файл
+
+```bash
+file -z FILE
+```
+
+Пытается распаковать сжатые данные и определить тип их содержимого. Например, для gzip-файла команда может показать тип данных до сжатия.
+
+```bash
+file -z backup.tar.gz
+```
+
+<div className="hr-decor">✦</div>
+
+## `-f` - прочитать список файлов
+
+```bash
+file -f LIST
+```
+
+Читает пути для проверки из файла `LIST`. Каждый путь должен находиться на отдельной строке.
+
+<details>
+  <summary>Пример</summary>
+
+Записать пути в `files.txt` и проверить указанные файлы.
+
+```bash
+printf '%s\n' report.pdf image.png readme.txt > files.txt
+file -f files.txt
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## Проверка файлов в каталоге
+
+В сочетании с [`find`](./find.mdx) можно рекурсивно определить типы всех обычных файлов текущего каталога и его подкаталогов.
+
+```bash
+find . -type f -exec file -- {} +
+```
