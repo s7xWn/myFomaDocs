@@ -1,0 +1,5 @@
+{
+  "title": "Процессы",
+  "icon": "MemoryStick",
+  "pages": ["ps", "kill", "killall", "jobs", "fg", "bg", "..."]
+}

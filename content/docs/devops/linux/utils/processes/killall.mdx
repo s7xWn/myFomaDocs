@@ -1,0 +1,126 @@
+---
+title: "killall - отправка сигналов по имени процесса"
+---
+
+`killall` — утилита Linux (из пакета `psmisc`), которая отправляет сигнал всем подходящим процессам по их имени. По умолчанию используется `SIGTERM`.
+
+```bash
+killall [options] NAME...
+```
+
+<details>
+  <summary>Пример</summary>
+
+Отправить сигнал `SIGTERM` всем процессам с именем `application`, которым текущий пользователь имеет право отправлять сигналы.
+
+```bash
+killall application
+```
+
+</details>
+
+<Callout title='' type='warn'>
+
+Одному имени могут соответствовать несколько процессов. Если нужно выбрать конкретный процесс, найди его PID с помощью [`ps`](./ps.mdx) и используй [`kill`](./kill.mdx).
+
+</Callout>
+
+<div className="hr-decor">✦</div>
+
+## `-s` - указать сигнал
+
+```bash
+killall -s SIGNAL NAME
+```
+
+Можно указать имя сигнала или его номер.
+
+<details>
+  <summary>Пример</summary>
+
+Запросить завершение всех процессов с именем `application`.
+
+```bash
+killall -s TERM application
+```
+
+Принудительно завершить их можно сигналом `SIGKILL`.
+
+```bash
+killall -s KILL application
+killall -9 application
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-i` - запросить подтверждение
+
+```bash
+killall -i NAME
+```
+
+Запрашивает подтверждение перед отправкой сигнала каждому подходящему процессу.
+
+<details>
+  <summary>Пример</summary>
+
+```bash
+sleep 300 &
+killall -i sleep
+```
+
+Подтверди отправку сигнала нужному процессу ответом `y`.
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-u` - выбрать процессы пользователя
+
+```bash
+killall -u USER NAME
+```
+
+Ограничивает выбор процессами указанного пользователя.
+
+<details>
+  <summary>Пример</summary>
+
+```bash
+killall -u alice application
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-r` - искать по регулярному выражению
+
+```bash
+killall -r 'PATTERN'
+```
+
+Интерпретирует имя как расширенное регулярное выражение.
+
+<details>
+  <summary>Пример</summary>
+
+Запросить подтверждение перед отправкой сигнала процессам с именами `worker-1`, `worker-2` и другими подобными именами.
+
+```bash
+killall -ir '^worker-[0-9]+$'
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## `-v` - показать отправленные сигналы
+
+```bash
+killall -v NAME
+```
+
+Показывает информацию о процессах, которым удалось отправить сигнал.
