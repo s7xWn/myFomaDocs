@@ -1,7 +1,9 @@
 {
   "title": "Linux",
   "pages": [
+    "startup",
     "linux-everything-is-a-file",
+    "--- ---",
     "filesystem",
     "process",
     "thread",
