@@ -5,6 +5,7 @@
     "linux-everything-is-a-file",
     "--- ---",
     "filesystem",
+    "scheduler",
     "process",
     "thread",
     "kernel-mechanisms",
