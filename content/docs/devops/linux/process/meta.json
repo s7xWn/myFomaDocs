@@ -1,3 +1,11 @@
 {
-  "pages": ["state", "exit-codes", "--- ---", "zombie", "orphan", "..."]
+  "pages": [
+    "state",
+    "exit-codes",
+    "file-descriptor",
+    "--- ---",
+    "zombie",
+    "orphan",
+    "..."
+  ]
 }
