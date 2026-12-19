@@ -1,0 +1,198 @@
+---
+title: "Production Best Practice"
+---
+
+Основные практики сборки Docker-образов для production помогают уменьшить размер образа, ускорить сборку, повысить безопасность и обеспечить предсказуемое поведение контейнеров.
+
+<div className="hr-decor">✦</div>
+
+## 1. Выбирай минимальный базовый образ
+
+| Образ        | Особенности                                                                          |
+| ------------ | ------------------------------------------------------------------------------------ |
+| `Alpine`     | Маленький размер, использует `musl` вместо `glibc`, возможны проблемы совместимости  |
+| `Slim`       | Урезанный образ, например Debian slim, с поддержкой `glibc`                          |
+| `Distroless` | Минимальное окружение для запуска приложения, обычно без shell и пакетного менеджера |
+
+Минимальный образ уменьшает размер артефакта и поверхность атаки. Выбор зависит от runtime-зависимостей приложения.
+
+<div className="hr-decor">✦</div>
+
+## 2. Фиксируй версии образов
+
+Избегай тега `latest` в production.
+
+```dockerfile
+FROM node:22-bookworm-slim
+```
+
+Даже версионированные теги могут обновляться. Для фиксации конкретного базового образа используй SHA-256 digest. [Docker Docs — Pin base image versions](https://docs.docker.com/build/building/best-practices/#pin-base-image-versions)
+
+<div className="hr-decor">✦</div>
+
+## 3. Используй `.dockerignore`
+
+Исключай ненужные файлы из контекста сборки с помощью [`.dockerignore`](./dockerignore.mdx).
+
+```
+.git
+node_modules
+.env
+*.log
+```
+
+<div className="hr-decor">✦</div>
+
+## 4. Оптимизируй кэширование слоёв
+
+Сначала копируй манифесты зависимостей, затем устанавливай зависимости и копируй исходный код.
+
+```dockerfile
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY . .
+```
+
+Изменение исходного кода позволит повторно использовать слой с установленными зависимостями.
+
+<div className="hr-decor">✦</div>
+
+## 5. Объединяй связанные операции в одном `RUN`
+
+```dockerfile
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+```
+
+Удаление временных файлов в том же слое уменьшает размер образа. Если удалить их отдельной инструкцией `RUN`, данные останутся в предыдущем слое.
+
+<div className="hr-decor">✦</div>
+
+## 6. Используй `COPY` и `ADD` по назначению
+
+- `COPY` — обычное копирование файлов.
+- `ADD` — автоматическая распаковка локальных tar-архивов, загрузка удалённых файлов и Git-репозиториев.
+
+Для стандартного копирования предпочтительнее `COPY`. Подробнее об инструкциях — в [Dockerfile](./dockerfile.mdx).
+
+<div className="hr-decor">✦</div>
+
+## 7. Используй Multi-stage Build
+
+Разделяй сборку приложения и его выполнение.
+
+```dockerfile
+FROM golang:1.24 AS builder
+WORKDIR /app
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -o app .
+
+FROM alpine:3.22
+COPY --from=builder /app/app /app
+ENTRYPOINT ["/app"]
+```
+
+В финальный образ попадёт скомпилированное приложение без инструментов сборки. Подробнее — в разделе [Multi-stage build](./dockerfile.mdx#multi-stage-build).
+
+<div className="hr-decor">✦</div>
+
+## 8. Используй BuildKit
+
+BuildKit поддерживает параллельную сборку независимых этапов и кэширование каталогов между сборками.
+
+```dockerfile
+RUN --mount=type=cache,target=/root/.npm npm ci
+```
+
+Кэш npm будет сохраняться между сборками и позволит уменьшить количество повторно загружаемых пакетов. [Документация по кэшированию](https://docs.docker.com/build/cache/optimize/)
+
+<div className="hr-decor">✦</div>
+
+## 9. Запускай приложение от непривилегированного пользователя
+
+```dockerfile
+USER appuser
+```
+
+Пользователь `appuser` должен быть заранее создан в образе и иметь необходимые права на файлы приложения. Запуск с непривилегированным UID снижает потенциальный ущерб при компрометации приложения.
+
+<div className="hr-decor">✦</div>
+
+## 10. Используй Build Secrets
+
+Для передачи токенов, паролей и SSH-ключей при сборке используй временное монтирование секретов BuildKit.
+
+```dockerfile
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci
+```
+
+```bash
+docker build --secret id=npmrc,src="$HOME/.npmrc" -t myapp .
+```
+
+Файл с секретом доступен на время выполнения инструкции `RUN`. Передавать секреты через `ARG` и `ENV` небезопасно. [Docker Build Secrets](https://docs.docker.com/build/building/secrets/)
+
+<div className="hr-decor">✦</div>
+
+## 11. Обеспечь корректную обработку сигналов (PID 1)
+
+При остановке контейнера главный процесс получает сигнал `SIGTERM`. Чтобы завершение прошло корректно, приложение должно обработать сигнал и закончить выполнение текущих операций.
+
+Используй exec-форму запуска.
+
+```dockerfile
+ENTRYPOINT ["node", "index.js"]
+```
+
+При использовании startup-скрипта запускай приложение через `exec`.
+
+```bash
+exec node index.js
+```
+
+`exec` заменяет процесс оболочки приложением, сохраняя PID. Также можно использовать `Tini` для передачи сигналов и сбора zombie-процессов, например через `docker run --init`.
+
+<div className="hr-decor">✦</div>
+
+## 12. Используй проверки состояния приложения
+
+Docker поддерживает инструкцию `HEALTHCHECK`.
+
+Например, если в образе установлен `curl`, можно проверять HTTP-эндпоинт приложения.
+
+```dockerfile
+HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
+    CMD curl -f http://localhost:3000/health || exit 1
+```
+
+При неудачных проверках Docker присваивает контейнеру статус `unhealthy`.
+
+В Kubernetes используются отдельные механизмы проверки состояния.
+
+- `livenessProbe` — проверка работоспособности и перезапуск контейнера при сбое.
+- `readinessProbe` — проверка готовности принимать трафик.
+- `startupProbe` — проверка успешного запуска.
+
+[Документация Kubernetes](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
+
+<div className="hr-decor">✦</div>
+
+## 13. Используй Hadolint
+
+[Hadolint](https://github.com/hadolint/hadolint) — статический анализатор Dockerfile, выявляющий распространённые ошибки и нарушения best practices.
+
+```bash
+hadolint Dockerfile
+```
+
+Его можно интегрировать в CI/CD для автоматической проверки Dockerfile.
+
+<div className="hr-decor">✦</div>
+
+## Ссылки
+
+- [Просто Devops | ВСЁ ЧТО НАДО ЗНАТЬ ПРО DOCKER](https://www.youtube.com/watch?v=vBD4jzv0oJ0)

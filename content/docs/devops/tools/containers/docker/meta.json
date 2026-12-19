@@ -5,7 +5,8 @@
     "docker-compose",
     "registry",
     "docker-desktop",
-    "scratch"
+    "scratch",
+    "prod-best-practices"
   ],
   "icon": "Box"
 }
