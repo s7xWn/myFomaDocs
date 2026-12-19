@@ -1,6 +1,7 @@
 {
   "pages": [
     "state",
+    "priority",
     "exit-codes",
     "file-descriptor",
     "--- ---",
