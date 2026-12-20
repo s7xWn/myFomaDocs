@@ -10,11 +10,11 @@ Playbook в Ansible — это YAML-файл, в котором ты описы�
 <details>
   <summary>Пример</summary>
 
-Можно одним запуском установить Nginx на все серверы из группы `web`.
+Можно одним запуском установить Nginx на все серверы из группы `webservers`.
 
 ```yaml
 - name: Установить Nginx на веб-серверах
-  hosts: web
+  hosts: webservers
   become: true
 
   tasks:
@@ -29,6 +29,123 @@ Playbook в Ansible — это YAML-файл, в котором ты описы�
 <div className="hr-decor">✦</div>
 
 ## Play
+
+Play — это сценарий, который определяет, на каких хостах выполняются задачи и с какими параметрами.
+
+Playbook создаётся в файле с расширением `.yml` или `.yaml`. Каждый play начинается с `-` и является элементом списка YAML.
+
+### Основные параметры Play
+
+| Параметр       | Назначение                                                                  |
+| -------------- | --------------------------------------------------------------------------- |
+| `name`         | Название сценария                                                           |
+| `hosts`        | Хосты или группы из Inventory                                               |
+| `become`       | Повышение привилегий                                                        |
+| `become_user`  | Пользователь, от имени которого выполняются задачи при повышении привилегий |
+| `remote_user`  | Пользователь для подключения                                                |
+| `gather_facts` | Сбор информации об управляемых хостах                                       |
+| `vars`         | Переменные сценария                                                         |
+| `vars_files`   | Подключение файлов переменных                                               |
+| `tasks`        | Список задач                                                                |
+| `handlers`     | Обработчики, запускаемые по уведомлениям от задач                           |
+| `roles`        | Подключаемые роли                                                           |
+| `pre_tasks`    | Задачи перед выполнением ролей и основных задач                             |
+| `post_tasks`   | Задачи после выполнения ролей и основных задач                              |
+
+<details>
+  <summary>Пример</summary>
+
+`playbook.yml`
+
+```yaml
+---
+- name: Настройка веб-серверов
+  hosts: webservers
+  become: true
+
+  vars:
+    package_name: nginx
+
+  tasks:
+    - name: Установить Nginx
+      ansible.builtin.apt:
+        name: "{{ package_name }}"
+        state: present
+
+    - name: Запустить Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+```
+
+</details>
+
+<hr />
+
+### Несколько Play в одном Playbook
+
+В одном файле может находиться несколько сценариев, которые выполняются последовательно сверху вниз. Каждый play может обращаться к своей группе хостов.
+
+<details>
+  <summary>Пример</summary>
+
+```yaml
+---
+- name: Настройка веб-серверов
+  hosts: webservers
+  become: true
+
+  tasks:
+    - name: Установить Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+
+- name: Настройка баз данных
+  hosts: databases
+  become: true
+
+  tasks:
+    - name: Установить PostgreSQL
+      ansible.builtin.apt:
+        name: postgresql
+        state: present
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## Task
+
+Task — отдельная задача, которая описывает действие на управляемых хостах. Задачи перечисляются в секции `tasks` и по умолчанию выполняются по порядку.
+
+```yaml
+tasks:
+  - name: Установить пакет
+    ansible.builtin.apt:
+      name: nginx
+      state: present
+```
+
+- `name` — название задачи.
+- `ansible.builtin.apt` — полное имя вызываемого модуля.
+- `name` и `state` внутри `ansible.builtin.apt` — параметры модуля.
+
+### Дополнительные параметры Task
+
+| Параметр        | Назначение                                                         |
+| --------------- | ------------------------------------------------------------------ |
+| `when`          | Условие выполнения задачи                                          |
+| `loop`          | Повторение задачи для каждого элемента списка                      |
+| `register`      | Сохранение результата задачи в переменную                          |
+| `notify`        | Уведомление обработчика, если задача изменила состояние хоста      |
+| `tags`          | Метки для выборочного запуска задач                                |
+| `ignore_errors` | Продолжение выполнения при ошибке задачи                           |
+| `delegate_to`   | Выполнение задачи на другом хосте                                  |
+| `run_once`      | Выполнение задачи один раз на текущую группу обрабатываемых хостов |
+| `changed_when`  | Условие, при котором задача считается изменившей состояние         |
 
 <div className="hr-decor">✦</div>
 
@@ -83,7 +200,7 @@ Playbook в Ansible — это YAML-файл, в котором ты описы�
   ansible.builtin.file:
     path: /var/www/html/ansible-demo
     state: directory
-    mode: '0755'
+    mode: "0755"
 ```
 
 #### `path`
@@ -109,7 +226,7 @@ Playbook в Ansible — это YAML-файл, в котором ты описы�
   ansible.builtin.copy:
     content: "Этот файл создал Ansible.\n"
     dest: /var/www/html/ansible-demo/info.txt
-    mode: '0644'
+    mode: "0644"
 ```
 
 #### `content`
@@ -139,7 +256,7 @@ Playbook в Ansible — это YAML-файл, в котором ты описы�
   ansible.builtin.template:
     src: templates/index.html.j2
     dest: /var/www/html/ansible-demo/index.html
-    mode: '0644'
+    mode: "0644"
 ```
 
 Создай `templates/index.html.j2` рядом с плейбуком. Вместо `{{ inventory_hostname }}` Ansible подставит имя текущего хоста из inventory.
@@ -225,3 +342,29 @@ Playbook в Ansible — это YAML-файл, в котором ты описы�
 #### `msg`
 
 Текст сообщения. Укажи `msg` вместо `var`, чтобы вывести свой текст.
+
+<div className="hr-decor">✦</div>
+
+## Запуск Playbook
+
+```bash
+# Выполнение Playbook
+ansible-playbook -i inventory.ini playbook.yml
+
+# Проверка синтаксиса
+ansible-playbook -i inventory.ini playbook.yml --syntax-check
+
+# Пробное выполнение (Check Mode)
+ansible-playbook -i inventory.ini playbook.yml --check
+
+# Отображение списка задач
+ansible-playbook -i inventory.ini playbook.yml --list-tasks
+
+# Отображение списка целевых хостов
+ansible-playbook -i inventory.ini playbook.yml --list-hosts
+
+# Ограничение выполнения группой webservers
+ansible-playbook -i inventory.ini playbook.yml --limit webservers
+```
+
+[Официальная документация Playbook](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_intro.html)
