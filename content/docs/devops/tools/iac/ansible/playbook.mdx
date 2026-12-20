@@ -149,6 +149,477 @@ tasks:
 
 <div className="hr-decor">✦</div>
 
+## Переменные
+
+Переменные в Ansible позволяют хранить значения, использовать их в задачах и подставлять в шаблоны. Они могут описывать настройки подключения, пути, параметры приложений и информацию об управляемых хостах.
+
+### Использование переменных (Jinja2)
+
+Для подстановки переменной в значение используется выражение Jinja2.
+
+```yaml
+"{{ variable_name }}"
+```
+
+Если YAML-значение начинается с выражения Jinja2, его необходимо заключить в кавычки. Имена переменных могут содержать буквы, цифры и подчёркивания, причём имя начинается с буквы или подчёркивания.
+
+Встроенная переменная `inventory_hostname` содержит имя текущего хоста из Inventory. Например, для двух VDS она принимает значения `vds01` и `vds02` соответственно.
+
+```yaml
+- name: Показать имя текущего хоста
+  ansible.builtin.debug:
+    msg: "Текущий сервер: {{ inventory_hostname }}"
+```
+
+В параметрах, которые сами являются выражениями Jinja2 (`when`, `changed_when`, `failed_when`, `until`), выражения пишутся непосредственно.
+
+```yaml
+- name: Выполнить задачу только на первом VDS
+  ansible.builtin.debug:
+    msg: Первый сервер
+  when: inventory_hostname == 'vds01'
+```
+
+<hr />
+
+### Объявление переменных
+
+#### `vars` — переменные сценария или задачи
+
+```yaml
+- name: Создать текстовый файл
+  hosts: webservers
+  become: true
+
+  vars:
+    demo_dir: /opt/ansible-demo
+    file_name: info.txt
+
+  tasks:
+    - name: Создать каталог
+      ansible.builtin.file:
+        path: "{{ demo_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Создать файл
+      ansible.builtin.copy:
+        dest: "{{ demo_dir }}/{{ file_name }}"
+        content: "Этот файл создал Ansible на хосте {{ inventory_hostname }}.\n"
+        mode: "0644"
+```
+
+Переменные, объявленные в `vars` на уровне Play, доступны его задачам. `vars` можно также указать на уровне отдельной задачи.
+
+#### `vars_files` — переменные из файла
+
+`vars.yml`
+
+```yaml
+demo_dir: /opt/ansible-demo
+file_name: info.txt
+```
+
+`playbook.yml`
+
+```yaml
+- hosts: webservers
+  vars_files:
+    - vars.yml
+
+  tasks:
+    - name: Показать путь к файлу
+      ansible.builtin.debug:
+        msg: "{{ demo_dir }}/{{ file_name }}"
+```
+
+Модуль `ansible.builtin.include_vars` позволяет загрузить переменные из файла во время выполнения задачи.
+
+```yaml
+- name: Загрузить переменные
+  ansible.builtin.include_vars:
+    file: vars.yml
+```
+
+#### Переменные Inventory
+
+Переменные хоста и группы можно объявить в Inventory или вынести в отдельные YAML-файлы. Например, при такой структуре рядом с Inventory Ansible автоматически загружает переменные для соответствующих хостов и групп.
+
+```text
+inventory.ini
+group_vars/
+  all.yml
+  webservers.yml
+host_vars/
+  vds01.yml
+  vds02.yml
+playbook.yml
+```
+
+- `group_vars/all.yml` — переменные для всех хостов.
+- `group_vars/webservers.yml` — переменные хостов группы `webservers`.
+- `host_vars/vds01.yml` — переменные конкретного хоста `vds01`.
+
+В ролях переменные также могут храниться в `defaults/main.yml` и `vars/main.yml`.
+
+#### `vars_prompt` — ввод переменных при запуске
+
+```yaml
+- hosts: webservers
+  vars_prompt:
+    - name: app_name
+      prompt: Имя приложения
+      private: false
+
+  tasks:
+    - name: Показать имя приложения
+      ansible.builtin.debug:
+        msg: "{{ app_name }}"
+```
+
+`private: true` скрывает вводимое значение. Переменные, переданные через `-e`, позволяют пропустить соответствующий запрос.
+
+#### `--extra-vars` (`-e`) — передача переменных через CLI
+
+```bash
+# Одно строковое значение
+ansible-playbook -i inventory.ini playbook.yml -e 'app_name=demo'
+
+# Несколько значений с YAML/JSON-типами
+ansible-playbook -i inventory.ini playbook.yml -e '{"app_name": "demo", "port": 8080, "enabled": true}'
+
+# Переменные из файла
+ansible-playbook -i inventory.ini playbook.yml -e '@vars.yml'
+```
+
+<hr />
+
+### Типы переменных
+
+#### Простые значения
+
+```yaml
+vars:
+  app_name: demo # Строка
+  port: 8080 # Целое число
+  ratio: 1.5 # Дробное число
+  enabled: true # Логическое значение
+  optional_value: null # Пустое значение
+```
+
+#### Списки
+
+```yaml
+vars:
+  packages:
+    - nginx
+    - curl
+
+tasks:
+  - name: Показать первый элемент
+    ansible.builtin.debug:
+      msg: "{{ packages[0] }}"
+
+  - name: Показать все элементы
+    ansible.builtin.debug:
+      msg: "{{ item }}"
+    loop: "{{ packages }}"
+```
+
+#### Словари
+
+```yaml
+vars:
+  app:
+    name: demo
+    port: 8080
+
+tasks:
+  - name: Показать значения
+    ansible.builtin.debug:
+      msg: "{{ app.name }}:{{ app['port'] }}"
+```
+
+К элементам списка обращаются по индексу, а к значениям словаря — по ключу. Для словаря подходит точечная запись или запись в квадратных скобках.
+
+<hr />
+
+### `register` — результат выполнения задачи
+
+`register` сохраняет результат модуля в переменную для текущего хоста. Затем эту переменную можно использовать в последующих задачах.
+
+```yaml
+tasks:
+  - name: Получить имя сервера
+    ansible.builtin.command:
+      cmd: hostname
+    register: hostname_result
+    changed_when: false
+
+  - name: Вывести результат
+    ansible.builtin.debug:
+      msg: "{{ hostname_result.stdout }}"
+
+  - name: Проверить код выхода
+    ansible.builtin.debug:
+      msg: Команда успешно выполнена
+    when: hostname_result.rc == 0
+```
+
+Часто используемые поля результата модуля `command`:
+
+| Поле           | Назначение                                      |
+| -------------- | ----------------------------------------------- |
+| `stdout`       | Стандартный вывод                               |
+| `stdout_lines` | Стандартный вывод в виде списка строк           |
+| `stderr`       | Стандартный поток ошибок                        |
+| `stderr_lines` | Строки потока ошибок                            |
+| `rc`           | Код завершения программы                        |
+| `changed`      | Признак изменения состояния                     |
+| `failed`       | Признак ошибки задачи, если это поле возвращено |
+| `results`      | Список результатов при использовании `loop`     |
+
+Структура результата зависит от модуля. Полный результат можно вывести через `ansible.builtin.debug`, указав `var: hostname_result`, или посмотреть раздел RETURN в документации `ansible-doc`.
+
+### `set_fact` — создание переменной во время выполнения
+
+```yaml
+tasks:
+  - name: Сформировать путь к файлу
+    ansible.builtin.set_fact:
+      demo_file: "/opt/ansible-demo/{{ inventory_hostname }}.txt"
+
+  - name: Показать путь
+    ansible.builtin.debug:
+      var: demo_file
+```
+
+Переменная `demo_file` привязывается к текущему хосту и доступна в остальных задачах текущего запуска. Для хранения фактов между запусками существует `cacheable: true` при настроенном кэшировании фактов.
+
+<hr />
+
+### Встроенные переменные (Magic Variables)
+
+Magic Variables автоматически предоставляются Ansible и описывают текущее состояние выполнения. Их имена зарезервированы.
+
+#### Хосты, группы и Inventory
+
+| Переменная                  | Значение                                                 |
+| --------------------------- | -------------------------------------------------------- |
+| `inventory_hostname`        | Имя текущего хоста в Inventory                           |
+| `inventory_hostname_short`  | Короткое имя хоста до первой точки                       |
+| `inventory_dir`             | Директория источника, где объявлен хост                  |
+| `inventory_file`            | Файл источника, где объявлен хост                        |
+| `group_names`               | Группы текущего хоста                                    |
+| `groups`                    | Словарь групп и входящих в них хостов                    |
+| `hostvars`                  | Словарь хостов и доступных для них переменных            |
+| `ansible_inventory_sources` | Список всех источников Inventory                         |
+| `ansible_play_hosts_all`    | Все хосты, выбранные для Play                            |
+| `ansible_play_hosts`        | Активные хосты текущего Play                             |
+| `ansible_play_batch`        | Активные хосты текущей партии при использовании `serial` |
+| `ansible_limit`             | Значение параметра CLI `--limit`, если задано            |
+
+<details>
+  <summary>Примеры</summary>
+
+```yaml
+- name: Показать имя текущего хоста
+  ansible.builtin.debug:
+    var: inventory_hostname
+
+- name: Показать адрес второго VDS
+  ansible.builtin.debug:
+    msg: "{{ hostvars['vds02']['ansible_host'] }}"
+
+- name: Показать хосты группы
+  ansible.builtin.debug:
+    msg: "{{ groups['webservers'] }}"
+
+- name: Проверить принадлежность к группе
+  ansible.builtin.debug:
+    msg: Это веб-сервер
+  when: "'webservers' in group_names"
+```
+
+</details>
+
+#### Информация о запуске Playbook
+
+| Переменная                | Значение                                                                   |
+| ------------------------- | -------------------------------------------------------------------------- |
+| `playbook_dir`            | Директория текущего Playbook на управляющем узле                           |
+| `ansible_play_name`       | Название текущего Play                                                     |
+| `ansible_config_file`     | Путь к используемой конфигурации                                           |
+| `ansible_version`         | Словарь с версией Ansible (`full`, `major`, `minor`, `revision`, `string`) |
+| `ansible_playbook_python` | Python-интерпретатор на управляющем узле                                   |
+| `ansible_check_mode`      | Запущен ли режим `--check`                                                 |
+| `ansible_diff_mode`       | Запущен ли режим `--diff`                                                  |
+| `ansible_forks`           | Максимальное количество параллельных процессов                             |
+| `ansible_verbosity`       | Уровень подробности вывода                                                 |
+| `ansible_run_tags`        | Метки, выбранные через `--tags`                                            |
+| `ansible_skip_tags`       | Метки, исключённые через `--skip-tags`                                     |
+| `ansible_search_path`     | Пути поиска файлов и шаблонов                                              |
+| `omit`                    | Специальное значение для пропуска параметра модуля                         |
+
+#### Роли и коллекции
+
+| Переменная                     | Значение                                     |
+| ------------------------------ | -------------------------------------------- |
+| `role_name`                    | Имя выполняемой роли                         |
+| `role_path`                    | Путь к директории выполняемой роли           |
+| `ansible_role_name`            | Полное имя роли в коллекции                  |
+| `ansible_role_names`           | Роли Play, включая зависимости               |
+| `ansible_play_role_names`      | Роли, непосредственно импортированные в Play |
+| `ansible_dependent_role_names` | Роли Play, подключённые как зависимости      |
+| `ansible_parent_role_names`    | Имена родительских ролей                     |
+| `ansible_parent_role_paths`    | Пути к родительским ролям                    |
+| `ansible_collection_name`      | Имя коллекции выполняемой задачи             |
+
+#### Переменные цикла
+
+| Переменная          | Значение                                                           |
+| ------------------- | ------------------------------------------------------------------ |
+| `item`              | Текущий элемент `loop` по умолчанию                                |
+| `ansible_loop_var`  | Имя переменной элемента цикла, указанное в `loop_control.loop_var` |
+| `ansible_index_var` | Имя переменной индекса, указанное в `loop_control.index_var`       |
+| `ansible_loop`      | Расширенная информация при `loop_control.extended: true`           |
+
+```yaml
+- name: Показать элементы списка и их индексы
+  ansible.builtin.debug:
+    msg: "{{ entry_index }}: {{ entry }}"
+  loop:
+    - vds01
+    - vds02
+  loop_control:
+    loop_var: entry
+    index_var: entry_index
+```
+
+#### Переменные подключения
+
+| Переменная                     | Назначение                                        |
+| ------------------------------ | ------------------------------------------------- |
+| `ansible_host`                 | Адрес подключения, если переопределён в Inventory |
+| `ansible_user`                 | Пользователь подключения                          |
+| `ansible_port`                 | Порт подключения                                  |
+| `ansible_password`             | Пароль подключения                                |
+| `ansible_connection`           | Тип подключения                                   |
+| `ansible_ssh_private_key_file` | Путь к приватному SSH-ключу                       |
+| `ansible_python_interpreter`   | Python-интерпретатор на управляемом хосте         |
+| `ansible_become`               | Повышение привилегий                              |
+| `ansible_become_user`          | Пользователь для повышения привилегий             |
+| `ansible_become_method`        | Метод повышения привилегий                        |
+| `ansible_become_password`      | Пароль для повышения привилегий                   |
+
+[Официальный справочник специальных переменных](https://docs.ansible.com/projects/ansible/latest/reference_appendices/special_variables.html)
+
+<hr />
+
+### Facts — информация о серверах
+
+Ansible Facts — данные об управляемом хосте, собранные модулем `ansible.builtin.setup`. По умолчанию в начале Play выполняется `gather_facts: true`. Собранные или закэшированные данные доступны в словаре `ansible_facts`.
+
+| Выражение                            | Значение                                                      |
+| ------------------------------------ | ------------------------------------------------------------- |
+| `ansible_facts.hostname`             | Имя хоста в операционной системе                              |
+| `ansible_facts.fqdn`                 | Полное доменное имя                                           |
+| `ansible_facts.distribution`         | Дистрибутив ОС                                                |
+| `ansible_facts.distribution_version` | Версия дистрибутива                                           |
+| `ansible_facts.os_family`            | Семейство ОС (`Debian`, `RedHat` и другие)                    |
+| `ansible_facts.architecture`         | Архитектура процессора                                        |
+| `ansible_facts.kernel`               | Версия ядра                                                   |
+| `ansible_facts.processor_vcpus`      | Количество виртуальных процессоров                            |
+| `ansible_facts.memtotal_mb`          | Объём оперативной памяти в МБ                                 |
+| `ansible_facts.default_ipv4.address` | IPv4-адрес интерфейса маршрута по умолчанию, если он имеется  |
+| `ansible_facts.all_ipv4_addresses`   | Список IPv4-адресов                                           |
+| `ansible_facts.interfaces`           | Список сетевых интерфейсов                                    |
+| `ansible_facts.mounts`               | Информация о смонтированных файловых системах                 |
+| `ansible_facts.devices`              | Информация об устройствах хранения                            |
+| `ansible_facts.env`                  | Переменные окружения удалённого пользователя при сборе фактов |
+| `ansible_facts.date_time`            | Дата и время на момент сбора фактов                           |
+| `ansible_local`                      | Пользовательские локальные факты из `facts.d`                 |
+
+Наличие отдельных фактов зависит от ОС и собранного набора данных.
+
+```yaml
+- hosts: webservers
+  gather_facts: true
+
+  tasks:
+    - name: Показать информацию о сервере
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: {{ ansible_facts.distribution }} {{ ansible_facts.distribution_version }}"
+```
+
+Получить полный список фактов для VDS через CLI можно командой:
+
+```bash
+ansible webservers -i inventory.ini -m ansible.builtin.setup
+```
+
+Если сбор фактов не требуется, укажи `gather_facts: false`. Переменная `inventory_hostname` доступна и при отключённом сборе фактов.
+
+[Facts и Magic Variables](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_vars_facts.html)
+
+<hr />
+
+### Фильтры Jinja2
+
+Фильтры преобразуют значения переменных. Для применения фильтра используется символ `|` в выражении Jinja2.
+
+<details>
+  <summary>Примеры распространённых фильтров</summary>
+
+```
+{{ app_name | default('demo') }}
+{{ app_name | upper }}
+{{ app_name | lower }}
+{{ port | int }}
+{{ enabled | bool }}
+{{ packages | length }}
+{{ packages | join(', ') }}
+{{ app | to_nice_yaml }}
+{{ app | to_nice_json }}
+{{ optional_mode | default(omit) }}
+```
+
+- `default` — значение по умолчанию для неопределённой переменной.
+- `upper`, `lower` — изменение регистра строки.
+- `int`, `bool` — преобразование типа.
+- `length`, `join` — количество элементов и объединение списка в строку.
+- `to_nice_yaml`, `to_nice_json` — форматирование данных.
+- `default(omit)` — пропуск необязательного параметра модуля, если переменная не определена.
+
+</details>
+
+Для проверки наличия переменной используется тест `is defined`.
+
+```yaml
+- name: Показать необязательную переменную
+  ansible.builtin.debug:
+    var: app_name
+  when: app_name is defined
+```
+
+### Приоритет переменных
+
+Если одно имя объявлено в нескольких местах, Ansible выбирает значение согласно приоритету. Для распространённых источников порядок от меньшего к большему выглядит так:
+
+1. Значения по умолчанию в роли (`defaults/main.yml`).
+2. Переменные групп Inventory.
+3. Переменные отдельных хостов Inventory.
+4. Переменные Play (`vars`, `vars_files`).
+5. Переменные роли (`vars/main.yml`).
+6. Переменные блока и задачи.
+7. Переменные, загруженные через `include_vars`.
+8. Зарегистрированные результаты и переменные `set_fact` текущего запуска.
+9. Дополнительные переменные CLI (`-e`, `--extra-vars`).
+
+Ansible также учитывает факты, параметры подключаемых ролей и другие источники. Полный порядок описан в [документации о переменных](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_variables.html#understanding-variable-precedence).
+
+<div className="hr-decor">✦</div>
+
 ## Модуль
 
 Модуль Ansible — это готовый инструмент, который выполняет действие. Задача (`task`) указывает, какой модуль вызвать и какие параметры ему передать.

@@ -59,3 +59,435 @@ ansible --version
 ```bash
 ansible-playbook --version
 ```
+
+<div className="hr-decor">✦</div>
+
+## Команды Ansible (CLI)
+
+| Команда | Назначение |
+| --- | --- |
+| `ansible` | Выполнение отдельной задачи на хостах |
+| `ansible-playbook` | Запуск YAML-сценариев |
+| `ansible-inventory` | Просмотр Inventory и его переменных |
+| `ansible-doc` | Документация модулей, плагинов и параметров |
+| `ansible-config` | Просмотр и проверка конфигурации Ansible |
+| `ansible-galaxy` | Управление ролями и коллекциями |
+| `ansible-vault` | Шифрование файлов и переменных |
+| `ansible-console` | Интерактивная консоль Ansible |
+| `ansible-pull` | Получение Playbook из репозитория и выполнение на управляемом узле |
+
+Справку по любой утилите можно получить с помощью `--help`. Набор параметров зависит от установленной версии Ansible.
+
+[Официальный справочник CLI](https://docs.ansible.com/projects/ansible/latest/command_guide/)
+
+### `ansible` — Ad-hoc команды
+
+Ad-hoc команда позволяет выполнить один модуль сразу на одном или нескольких управляемых хостах без создания Playbook.
+
+```bash
+ansible PATTERN -i INVENTORY -m MODULE -a 'ARGUMENTS'
+```
+
+- `PATTERN` — имя хоста, группы или выражение для выбора хостов.
+- `-i` — путь к Inventory.
+- `-m` — имя модуля (`ansible.builtin.command` используется по умолчанию).
+- `-a` — аргументы модуля в формате `key=value` или JSON.
+
+Например, для проверки подключения к двум VDS из группы `webservers` используется команда:
+
+```bash
+ansible webservers -i inventory.ini -m ansible.builtin.ping
+```
+
+Модуль `ping` проверяет возможность подключения и выполнения модуля Python на управляемом хосте.
+
+#### Выбор хостов (Patterns)
+
+| Выражение | Назначение |
+| --- | --- |
+| `all` или `*` | Все хосты |
+| `vds01` | Один хост по имени из Inventory |
+| `webservers` | Все хосты группы |
+| `vds01,vds02` | Два конкретных хоста |
+| `webservers:databases` | Объединение двух групп |
+| `webservers:&production` | Хосты, входящие в обе группы |
+| `webservers:!vds02` | Хосты группы с исключением указанного хоста |
+| `vds*` | Имена хостов, подходящие под маску |
+
+Выражения с `*`, `&` или `!` заключай в одинарные кавычки при запуске в Bash.
+
+```bash
+ansible 'webservers:!vds02' -i inventory.ini --list-hosts
+```
+
+#### Параметры команды `ansible`
+
+<details>
+  <summary>Выбор хостов и запуск</summary>
+
+| Параметр | Назначение |
+| --- | --- |
+| `-i`, `--inventory`, `--inventory-file` | Источник Inventory |
+| `-l`, `--limit` | Дополнительное ограничение хостов |
+| `--list-hosts` | Просмотр выбранных хостов |
+| `-m`, `--module-name` | Запускаемый модуль |
+| `-a`, `--args` | Параметры модуля |
+| `-e`, `--extra-vars` | Дополнительные переменные |
+| `-M`, `--module-path` | Дополнительные пути поиска модулей |
+| `--playbook-dir` | Базовая директория для поиска связанных файлов |
+| `-f`, `--forks` | Количество параллельных процессов, по умолчанию 5 |
+| `-B`, `--background` | Асинхронный запуск с ограничением времени в секундах |
+| `-P`, `--poll` | Интервал проверки асинхронной задачи, `0` запускает без ожидания результата |
+| `--task-timeout` | Максимальное время выполнения задачи в секундах |
+
+</details>
+
+<details>
+  <summary>Подключение и привилегии</summary>
+
+| Параметр | Назначение |
+| --- | --- |
+| `-u`, `--user` | Пользователь подключения |
+| `-c`, `--connection` | Тип подключения (`ssh`, `local` и другие) |
+| `-k`, `--ask-pass` | Запрос пароля для подключения |
+| `--connection-password-file`, `--conn-pass-file` | Файл с паролем подключения |
+| `--private-key`, `--key-file` | Путь к приватному SSH-ключу |
+| `-T`, `--timeout` | Тайм-аут подключения в секундах |
+| `--ssh-common-args` | Общие дополнительные аргументы SSH, SCP и SFTP |
+| `--ssh-extra-args` | Дополнительные аргументы SSH |
+| `--scp-extra-args` | Дополнительные аргументы SCP |
+| `--sftp-extra-args` | Дополнительные аргументы SFTP |
+| `-b`, `--become` | Повышение привилегий |
+| `--become-user` | Целевой пользователь при повышении привилегий |
+| `--become-method` | Способ повышения привилегий, обычно `sudo` |
+| `-K`, `--ask-become-pass` | Запрос пароля для повышения привилегий |
+| `--become-password-file`, `--become-pass-file` | Файл с паролем для повышения привилегий |
+
+</details>
+
+<details>
+  <summary>Проверка, вывод и Vault</summary>
+
+| Параметр | Назначение |
+| --- | --- |
+| `-C`, `--check` | Пробное выполнение для модулей с поддержкой Check Mode |
+| `-D`, `--diff` | Показ изменений для модулей с поддержкой Diff Mode |
+| `-v`, `--verbose` | Подробный вывод, например `-vvv` для диагностики |
+| `-o`, `--one-line` | Компактный вывод для каждого хоста |
+| `-t`, `--tree` | Запись результатов хостов в указанную директорию |
+| `--flush-cache` | Очистка кэша фактов Inventory |
+| `-J`, `--ask-vault-password`, `--ask-vault-pass` | Запрос пароля Vault |
+| `--vault-id` | Идентификатор и источник пароля Vault |
+| `--vault-password-file`, `--vault-pass-file` | Файл с паролем Vault |
+| `-h`, `--help` | Справка по команде |
+| `--version` | Версия Ansible и расположение конфигурации |
+
+</details>
+
+#### Примеры Ad-hoc команд
+
+<details>
+  <summary>Проверка подключения и информации о серверах</summary>
+
+```bash
+# Проверить доступность всех хостов
+ansible all -i inventory.ini -m ansible.builtin.ping
+
+# Проверить подключение по SSH-ключу
+ansible webservers -i inventory.ini -u ubuntu --private-key ~/.ssh/id_ed25519 -m ansible.builtin.ping
+
+# Получить имя хоста ОС
+ansible webservers -i inventory.ini -m ansible.builtin.command -a 'hostname'
+
+# Получить информацию о свободном дисковом пространстве
+ansible webservers -i inventory.ini -m ansible.builtin.command -a 'df -h'
+
+# Получить факты о серверах
+ansible webservers -i inventory.ini -m ansible.builtin.setup
+
+# Получить сведения о дистрибутиве
+ansible webservers -i inventory.ini -m ansible.builtin.setup -a 'filter=ansible_distribution*'
+
+# Вывести встроенную переменную Ansible для каждого хоста
+ansible webservers -i inventory.ini -m ansible.builtin.debug -a 'var=inventory_hostname'
+```
+
+</details>
+
+<details>
+  <summary>Работа с файлами и директориями</summary>
+
+```bash
+# Создать каталог
+ansible webservers -i inventory.ini -b -m ansible.builtin.file -a 'path=/opt/ansible-demo state=directory mode=0755'
+
+# Создать текстовый файл
+ansible webservers -i inventory.ini -b -m ansible.builtin.copy -a 'dest=/opt/ansible-demo/info.txt content=Hello mode=0644'
+
+# Прочитать файл
+ansible webservers -i inventory.ini -m ansible.builtin.command -a 'cat /opt/ansible-demo/info.txt'
+
+# Скопировать локальный файл на серверы
+ansible webservers -i inventory.ini -m ansible.builtin.copy -a 'src=info.txt dest=/tmp/info.txt'
+
+# Скачать файл с каждого сервера на управляющую машину
+ansible webservers -i inventory.ini -m ansible.builtin.fetch -a 'src=/opt/ansible-demo/info.txt dest=./downloads/'
+
+# Получить информацию о файле
+ansible webservers -i inventory.ini -m ansible.builtin.stat -a 'path=/opt/ansible-demo/info.txt'
+```
+
+</details>
+
+<details>
+  <summary>Работа с пакетами, службами и командами ОС</summary>
+
+```bash
+# Обновить кэш APT на Debian/Ubuntu
+ansible webservers -i inventory.ini -b -m ansible.builtin.apt -a 'update_cache=true'
+
+# Установить пакет
+ansible webservers -i inventory.ini -b -m ansible.builtin.package -a 'name=nginx state=present'
+
+# Запустить службу и включить автозапуск
+ansible webservers -i inventory.ini -b -m ansible.builtin.service -a 'name=nginx state=started enabled=true'
+
+# Выполнить команду через оболочку с конвейером
+ansible webservers -i inventory.ini -m ansible.builtin.shell -a 'df -h | head -n 5'
+
+# Проверить планируемое изменение
+ansible webservers -i inventory.ini -b -m ansible.builtin.package -a 'name=nginx state=present' --check
+```
+
+`command` запускает программу с аргументами напрямую. `shell` выполняет строку через оболочку и поддерживает конвейеры, перенаправления и другие конструкции shell.
+
+</details>
+
+Список всех модулей, установленных вместе с коллекциями, выводится командой `ansible-doc -l`. Каждый модуль можно использовать через `-m`, передавая поддерживаемые им параметры через `-a`.
+
+[Справочник ansible](https://docs.ansible.com/projects/ansible/latest/cli/ansible.html) · [Ad-hoc команды](https://docs.ansible.com/projects/ansible/latest/command_guide/intro_adhoc.html)
+
+<hr />
+
+### `ansible-playbook`
+
+```bash
+# Запустить Playbook
+ansible-playbook -i inventory.ini playbook.yml
+
+# Проверить синтаксис, показать хосты, задачи и метки
+ansible-playbook -i inventory.ini playbook.yml --syntax-check
+ansible-playbook -i inventory.ini playbook.yml --list-hosts
+ansible-playbook -i inventory.ini playbook.yml --list-tasks
+ansible-playbook -i inventory.ini playbook.yml --list-tags
+
+# Запустить в Check Mode с показом изменений
+ansible-playbook -i inventory.ini playbook.yml --check --diff
+
+# Ограничить хосты и передать переменную
+ansible-playbook -i inventory.ini playbook.yml --limit vds01 -e 'app_name=demo'
+
+# Запустить только задачи с указанной меткой
+ansible-playbook -i inventory.ini playbook.yml --tags setup
+ansible-playbook -i inventory.ini playbook.yml --skip-tags setup
+
+# Начать с указанной задачи или подтверждать задачи по очереди
+ansible-playbook -i inventory.ini playbook.yml --start-at-task 'Создать каталог'
+ansible-playbook -i inventory.ini playbook.yml --step
+```
+
+Параметры подключения, Vault, выбора Inventory, параллелизма и переменных во многом совпадают с `ansible`. Параметр `--force-handlers` запускает уведомлённые обработчики даже при последующей ошибке задачи на хосте, если хост доступен.
+
+[Справочник ansible-playbook](https://docs.ansible.com/projects/ansible/latest/cli/ansible-playbook.html)
+
+<hr />
+
+### `ansible-inventory`
+
+```bash
+# Все хосты и переменные в JSON
+ansible-inventory -i inventory.ini --list
+
+# Данные в YAML или TOML
+ansible-inventory -i inventory.ini --list --yaml
+ansible-inventory -i inventory.ini --list --toml
+
+# Иерархия групп и переменные
+ansible-inventory -i inventory.ini --graph
+ansible-inventory -i inventory.ini --graph --vars
+
+# Переменные конкретного хоста
+ansible-inventory -i inventory.ini --host vds01
+
+# Сохранить результат в файл
+ansible-inventory -i inventory.ini --list --output inventory.json
+
+# Представление Inventory для экспорта
+ansible-inventory -i inventory.ini --list --export
+```
+
+[Справочник ansible-inventory](https://docs.ansible.com/projects/ansible/latest/cli/ansible-inventory.html)
+
+<hr />
+
+### `ansible-doc`
+
+```bash
+# Все доступные модули
+ansible-doc -l
+
+# Документация модуля с параметрами и примерами
+ansible-doc ansible.builtin.file
+
+# Краткий шаблон задачи для Playbook
+ansible-doc -s ansible.builtin.copy
+
+# Показать пути к исходным файлам модулей
+ansible-doc -F
+
+# Документация в JSON
+ansible-doc -j ansible.builtin.command
+
+# Списки плагинов по типам
+ansible-doc -t connection -l
+ansible-doc -t inventory -l
+ansible-doc -t filter -l
+ansible-doc -t lookup -l
+ansible-doc -t test -l
+ansible-doc -t become -l
+ansible-doc -t keyword -l
+```
+
+[Справочник ansible-doc](https://docs.ansible.com/projects/ansible/latest/cli/ansible-doc.html)
+
+<hr />
+
+### `ansible-config`
+
+```bash
+# Доступные настройки
+ansible-config list
+
+# Текущие значения настроек
+ansible-config dump
+
+# Только изменённые значения
+ansible-config dump --only-changed
+
+# Содержимое используемого файла конфигурации
+ansible-config view
+
+# Создать шаблон конфигурации
+ansible-config init --disabled > ansible.cfg
+
+# Проверка конфигурации (в версиях с поддержкой validate)
+ansible-config validate
+```
+
+[Справочник ansible-config](https://docs.ansible.com/projects/ansible/latest/cli/ansible-config.html)
+
+<hr />
+
+### `ansible-galaxy`
+
+```bash
+# Создать структуру роли
+ansible-galaxy role init my_role
+
+# Установить роли и коллекции из requirements.yml
+ansible-galaxy role install -r requirements.yml
+ansible-galaxy collection install -r requirements.yml
+
+# Установить коллекцию
+ansible-galaxy collection install community.general
+
+# Список установленных ролей и коллекций
+ansible-galaxy role list
+ansible-galaxy collection list
+```
+
+| Команда | Назначение |
+| --- | --- |
+| `ansible-galaxy role init` | Создать роль |
+| `ansible-galaxy role install` | Установить роль |
+| `ansible-galaxy role list` | Просмотреть установленные роли |
+| `ansible-galaxy role remove` | Удалить локальную роль |
+| `ansible-galaxy role search` | Найти роли в Galaxy |
+| `ansible-galaxy role info` | Получить информацию о роли |
+| `ansible-galaxy role import` | Импортировать роль в Galaxy |
+| `ansible-galaxy role delete` | Удалить роль из Galaxy |
+| `ansible-galaxy role setup` | Управлять интеграциями Galaxy |
+| `ansible-galaxy collection init` | Создать структуру коллекции |
+| `ansible-galaxy collection install` | Установить коллекцию |
+| `ansible-galaxy collection list` | Просмотреть установленные коллекции |
+| `ansible-galaxy collection download` | Скачать архивы коллекций |
+| `ansible-galaxy collection build` | Собрать архив коллекции |
+| `ansible-galaxy collection publish` | Опубликовать коллекцию |
+| `ansible-galaxy collection verify` | Проверить целостность коллекции |
+
+[Справочник ansible-galaxy](https://docs.ansible.com/projects/ansible/latest/cli/ansible-galaxy.html)
+
+<hr />
+
+### `ansible-vault`
+
+| Команда | Назначение |
+| --- | --- |
+| `ansible-vault create secrets.yml` | Создать зашифрованный файл |
+| `ansible-vault encrypt secrets.yml` | Зашифровать существующий файл |
+| `ansible-vault decrypt secrets.yml` | Расшифровать файл на диске |
+| `ansible-vault view secrets.yml` | Просмотреть зашифрованный файл |
+| `ansible-vault edit secrets.yml` | Редактировать зашифрованный файл |
+| `ansible-vault rekey secrets.yml` | Изменить пароль шифрования |
+| `ansible-vault encrypt_string --stdin-name secret` | Зашифровать отдельную переменную |
+
+```bash
+# Зашифровать строку, вводимую из стандартного ввода
+ansible-vault encrypt_string --stdin-name secret
+
+# Запустить Playbook с запросом пароля Vault
+ansible-playbook -i inventory.ini playbook.yml --ask-vault-pass
+
+# Указать файл с паролем Vault
+ansible-playbook -i inventory.ini playbook.yml --vault-password-file vault-password.txt
+```
+
+[Справочник ansible-vault](https://docs.ansible.com/projects/ansible/latest/cli/ansible-vault.html)
+
+<hr />
+
+### `ansible-console`
+
+```bash
+ansible-console -i inventory.ini webservers
+```
+
+В открывшейся консоли можно вводить команды интерактивно.
+
+```text
+help
+list
+ping
+command hostname
+cd all
+exit
+```
+
+[Справочник ansible-console](https://docs.ansible.com/projects/ansible/latest/cli/ansible-console.html)
+
+<hr />
+
+### `ansible-pull`
+
+Запускается непосредственно на управляемом узле, получает Playbook из репозитория и выполняет его локально при соответствующей конфигурации хостов.
+
+```bash
+ansible-pull -U https://example.com/ansible.git -C main local.yml
+```
+
+- `-U` — URL репозитория.
+- `-C` — ветка, тег или коммит.
+- `-d` — каталог для скачивания репозитория.
+- `-o` — запуск Playbook при изменении репозитория.
+
+[Справочник ansible-pull](https://docs.ansible.com/projects/ansible/latest/cli/ansible-pull.html)
