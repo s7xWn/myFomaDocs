@@ -1,0 +1,170 @@
+---
+title: "Inventory"
+---
+
+Inventory (инвентарь) в Ansible — это источник данных, описывающий управляемые хосты, их группы и переменные.
+
+С его помощью Ansible определяет:
+
+- На каких хостах выполнять задачи.
+- Как подключаться к хостам.
+- К каким группам относятся хосты.
+- Какие переменные использовать для отдельных хостов и групп.
+
+В Playbook можно указать группу, чтобы выполнить задачи на всех входящих в неё хостах.
+
+<div className="hr-decor">✦</div>
+
+## Создание инвентаря
+
+### Виды инвентаря
+
+Ansible поддерживает два основных вида инвентаря:
+
+- Статический — хосты и группы описываются вручную в файлах INI или YAML.
+- Динамический — информация о хостах получается автоматически из внешних источников, например AWS, Kubernetes или VMware.
+
+### INI
+
+| Синтаксис                  | Назначение                     |
+| -------------------------- | ------------------------------ |
+| `[group_name]`             | Объявление группы хостов       |
+| `hostname`                 | Объявление хоста               |
+| `hostname ansible_host=IP` | Объявление хоста с псевдонимом |
+| `hostname key=value`       | Переменная отдельного хоста    |
+| `[group_name:vars]`        | Переменные группы              |
+| `[group_name:children]`    | Дочерние группы                |
+| `[all:vars]`               | Переменные всех хостов         |
+
+<details>
+  <summary>Пример</summary>
+
+```ini
+# Группа веб-серверов
+[webservers]
+web01 ansible_host=192.168.1.10
+web02 ansible_host=192.168.1.11
+
+# Группа серверов баз данных
+[databases]
+db01 ansible_host=192.168.1.20
+
+# Переменные группы
+[webservers:vars]
+ansible_user=deploy
+ansible_port=2222
+
+# Родительская группа
+[production:children]
+webservers
+databases
+
+# Переменные для всех хостов
+[all:vars]
+ansible_user=ubuntu
+ansible_port=22
+```
+
+</details>
+
+<hr />
+
+### YAML
+
+| Ключ       | Назначение                          |
+| ---------- | ----------------------------------- |
+| `all`      | Группа всех хостов                  |
+| `hosts`    | Список хостов группы в виде словаря |
+| `vars`     | Переменные группы                   |
+| `children` | Дочерние группы                     |
+
+<details>
+  <summary>Пример</summary>
+
+```yaml
+all:
+  vars:
+    ansible_user: ubuntu
+    ansible_port: 22
+
+  children:
+    production:
+      children:
+        webservers:
+          hosts:
+            web01:
+              ansible_host: 192.168.1.10
+            web02:
+              ansible_host: 192.168.1.11
+          vars:
+            ansible_user: deploy
+            ansible_port: 2222
+
+        databases:
+          hosts:
+            db01:
+              ansible_host: 192.168.1.20
+```
+
+</details>
+
+<hr />
+
+### Основные переменные подключения
+
+| Переменная                     | Назначение                                         |
+| ------------------------------ | -------------------------------------------------- |
+| `ansible_host`                 | IP-адрес или DNS-имя хоста                         |
+| `ansible_user`                 | Пользователь для подключения                       |
+| `ansible_port`                 | Порт подключения                                   |
+| `ansible_password`             | Пароль пользователя                                |
+| `ansible_ssh_private_key_file` | Путь к приватному SSH-ключу                        |
+| `ansible_connection`           | Тип подключения (`ssh`, `local`, `winrm`)          |
+| `ansible_become`               | Повышение привилегий                               |
+| `ansible_become_user`          | Пользователь, от имени которого выполняются задачи |
+
+<hr />
+
+### Встроенные группы
+
+- `all` — содержит все хосты инвентаря.
+- `ungrouped` — содержит хосты, которым не назначены пользовательские группы.
+
+Один хост может одновременно входить в несколько групп.
+
+<hr />
+
+### Диапазоны хостов
+
+Если хосты имеют последовательные имена, можно указать диапазон.
+
+```ini
+[webservers]
+web[01:05].example.com
+```
+
+```yaml
+webservers:
+  hosts:
+    web[01:05].example.com:
+```
+
+В обоих случаях Ansible создаст пять хостов от web01.example.com до web05.example.com.
+
+<div className="hr-decor">✦</div>
+
+## Проверка Inventory
+
+```bash
+# Отобразить иерархию групп и хостов
+ansible-inventory -i inventory.yml --graph
+
+# Отобразить полный инвентарь с переменными
+ansible-inventory -i inventory.yml --list
+
+# Отобразить переменные конкретного хоста
+ansible-inventory -i inventory.yml --host web01
+
+# Проверить доступность хостов
+ansible all -i inventory.yml -m ping
+```
