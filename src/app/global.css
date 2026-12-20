@@ -2,6 +2,9 @@
 @import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
 
+/* Ansible inventory sections are not Tailwind arbitrary CSS properties. */
+@source not inline("[all:vars] [all:children]");
+
 html {
   scrollbar-gutter: stable;
 }
