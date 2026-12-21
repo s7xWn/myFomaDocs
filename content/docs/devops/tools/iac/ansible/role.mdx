@@ -15,6 +15,21 @@ Role (роль) в Ansible — это набор задач и связанны�
 
 ## Структура
 
+Стандартную структуру можно создать командой
+
+```bash
+ansible-galaxy role init roles/role_name
+```
+
+<details>
+  <summary>Пример</summary>
+
+```bash
+ansible-galaxy role init roles/php_update
+```
+
+</details>
+
 Если в play указано `roles: [nginx]`, то локальную роль рядом с плейбуком можно разместить в каталоге `roles/nginx/`.<br/>
 Имя `nginx` в плейбуке совпадает с именем каталога роли.
 
@@ -23,9 +38,118 @@ Role (роль) в Ansible — это набор задач и связанны�
 | Каталог      | Что в нём хранится                                                    |
 | ------------ | --------------------------------------------------------------------- |
 | `tasks/`     | Задачи роли                                                           |
+| `defaults/`  | Значения переменных по умолчанию, например `nginx_port: 80`           |
+| `vars/`      | Переменные роли с более высоким приоритетом, чем у `defaults/`        |
 | `handlers/`  | Обработчики, например перезагрузка Nginx после изменения конфигурации |
 | `templates/` | Шаблоны Jinja2, например `nginx.conf.j2`                              |
 | `files/`     | Готовые файлы, которые можно скопировать на сервер                    |
-| `defaults/`  | Значения переменных по умолчанию, например `nginx_port: 80`           |
-| `vars/`      | Переменные роли с более высоким приоритетом, чем у `defaults/`        |
 | `meta/`      | Метаданные роли, в том числе зависимости от других ролей              |
+
+<div className="hr-decor">✦</div>
+
+## Примеры
+
+### Пример роли обновления PHP (APT)
+
+Рассмотрим Ubuntu/Debian с доступными в APT репозиториях пакетами нужной версии PHP.
+
+Структура проекта будет выглядеть так:
+
+```
+ansible/
+├── inventory.yml
+├── playbook.yml
+└── roles/
+    └── php_update/
+        ├── defaults/
+        │   └── main.yml
+        └── tasks/
+            └── main.yml
+```
+
+Определяем версию PHP по умолчанию.
+
+```yaml title="roles/php_update/defaults/main.yml"
+---
+php_version: "8.3"
+```
+
+Первая задача устанавливает или обновляет пакеты указанной ветки PHP до последней доступной версии. Вторая переключает системную команду `php` на установленную версию.
+
+```yaml title="roles/php_update/tasks/main.yml"
+---
+- name: Install or update PHP
+  ansible.builtin.apt:
+    name:
+      - "php{{ php_version }}-cli"
+      - "php{{ php_version }}-common"
+      - "php{{ php_version }}-mbstring"
+      - "php{{ php_version }}-curl"
+    state: latest
+    update_cache: true
+    cache_valid_time: 3600
+
+# Установить:
+# ansible-galaxy collection install community.general
+- name: Select PHP version
+  community.general.alternatives:
+    name: php
+    link: /usr/bin/php
+    path: "/usr/bin/php{{ php_version }}"
+    state: selected
+```
+
+<hr />
+
+### Пример роли обновления PHP w/ RSC (DNF)
+
+PHP установлен через Remi Software Collections, поэтому пакеты имеют префикс `php85-php-`.
+
+```yaml title="roles/php_update/defaults/main.yml"
+---
+php_version: "8.5"
+php_prefix: "php{{ php_version | replace('.', '') }}"
+```
+
+Для DNF в Ansible используется модуль `ansible.builtin.dnf`.
+
+```yaml title="roles/php_update/tasks/main.yml"
+---
+- name: Install or update PHP
+  ansible.builtin.dnf:
+    name:
+      - "{{ php_prefix }}-php-cli"
+      - "{{ php_prefix }}-php-fpm"
+      - "{{ php_prefix }}-php-common"
+    state: latest
+
+- name: Clear default PHP-FPM pool configuration
+  ansible.builtin.copy:
+    content: ""
+    dest: "/etc/opt/remi/{{ php_prefix }}/php-fpm.d/www.conf"
+    backup: true
+    mode: "0644"
+  notify: Restart PHP-FPM
+```
+
+Обработчик перезапускает PHP-FPM при изменении файла.
+
+```yaml title="roles/php_update/handlers/main.yml"
+---
+- name: Restart PHP-FPM
+  ansible.builtin.systemd_service:
+    name: "{{ php_prefix }}-php-fpm"
+    state: restarted
+```
+
+Если требуется полностью удалить `www.conf`, используй `ansible.builtin.file`:
+
+```yaml
+- name: Remove default PHP-FPM pool
+  ansible.builtin.file:
+    path: "/etc/opt/remi/{{ php_prefix }}/php-fpm.d/www.conf"
+    state: absent
+  notify: Restart PHP-FPM
+```
+
+Важно: к моменту перезапуска PHP-FPM должен иметь хотя бы один другой настроенный пул.
