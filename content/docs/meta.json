@@ -1,4 +1,16 @@
 {
-  "root": true,
-  "pages": []
+  "pages": [
+    "(general)",
+    "programs",
+    "computer-science",
+    "databases",
+    "devops",
+    "cybersecurity",
+    "backend",
+    "frontend",
+    "mobile",
+    "quality-assurance",
+    "1c",
+    "it-job"
+  ]
 }

@@ -1,0 +1,5 @@
+{
+  "title": "Общее",
+  "root": true,
+  "pages": ["index", "..."]
+}

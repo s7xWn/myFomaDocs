@@ -1,6 +1,22 @@
 @import "tailwindcss";
-@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/vitepress.css";
 @import "fumadocs-ui/css/preset.css";
+
+/*
+| Тема | Стиль |
+|---|---|
+| `neutral` | Нейтральная серая палитра |
+| `black` | Монохромная |
+| `vitepress` | Зелёные акценты |
+| `dusk` | Приглушённая палитра |
+| `catppuccin` | Пастельные оттенки |
+| `ocean` | Синяя палитра |
+| `purple` | Фиолетовые оттенки |
+| `solar` | Тёплая палитра |
+| `emerald` | Изумрудные оттенки |
+| `ruby` | Красные акценты |
+| `aspen` | Природные оттенки |
+*/
 
 /* Ansible inventory sections are not Tailwind arbitrary CSS properties. */
 @source not inline("[all:vars] [all:children]");
@@ -80,4 +96,34 @@ details {
 
 .hr-decor::after {
   transform: rotate(180deg);
+}
+.sidebar-hover-menu {
+  position: relative;
+  isolation: isolate;
+}
+
+.sidebar-hover-indicator {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 8px;
+  opacity: 0;
+  background: color-mix(in srgb, var(--color-fd-accent) 70%, transparent);
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 200ms ease,
+    opacity 150ms ease;
+}
+
+.sidebar-hover-menu a:not([data-active="true"]):hover,
+.sidebar-hover-menu button:hover {
+  background-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-hover-indicator {
+    transition: none;
+  }
 }
