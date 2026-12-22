@@ -1,0 +1,41 @@
+---
+title: "Type Affinity"
+---
+
+Type Affinity — предпочтительный тип данных столбца. SQLite старается преобразовать добавляемое значение в соответствующий тип
+
+| Объявленный тип                         | Affinity  |
+| --------------------------------------- | --------- |
+| `INT`, `INTEGER`, `BIGINT`              | `INTEGER` |
+| `TEXT`, `VARCHAR`, `CHAR`               | `TEXT`    |
+| `REAL`, `FLOAT`, `DOUBLE`               | `REAL`    |
+| `BLOB`                                  | `BLOB`    |
+| `NUMERIC`, `BOOLEAN`, `DATE`, `DECIMAL` | `NUMERIC` |
+
+<details>
+  <summary>Пример</summary>
+
+Если выполнить следующие команды.
+
+```sql
+CREATE TABLE type_demo (
+    value INTEGER
+);
+
+INSERT INTO type_demo (value)
+VALUES (100), ('200'), ('Hello');
+
+SELECT value, typeof(value) FROM type_demo;
+```
+
+Результат:
+
+| value | typeof(value) |
+| ----- | ------------- |
+| 100   | integer       |
+| 200   | integer       |
+| Hello | text          |
+
+SQLite преобразовал строку `'200'` в целое число и сохранил `'Hello'` как текст.
+
+</details>
