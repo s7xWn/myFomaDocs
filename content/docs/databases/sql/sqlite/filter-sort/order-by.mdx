@@ -1,0 +1,20 @@
+---
+title: "ORDER BY"
+---
+
+Сортирует результаты запроса.
+
+- `ASC` — по возрастанию (по умолчанию).
+- `DESC` — по убыванию.
+
+```sql
+SELECT * FROM table_name
+ORDER BY var_name ASC;
+```
+
+Также можно сортировать по нескольким столбцам.
+
+```sql
+SELECT * FROM table_name
+ORDER BY var_name DESC, var_name2 ASC;
+```

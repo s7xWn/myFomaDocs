@@ -1,0 +1,30 @@
+---
+title: "Логические (AND, OR, NOT)"
+---
+
+Логические операторы для составления условий.
+
+При объединении условий можно использовать скобки для определения порядка вычислений.
+
+<div className="hr-decor">✦</div>
+
+## `AND` — оба условия выполняются
+
+```sql
+SELECT * FROM table_name
+WHERE var_name >= 50 AND var_name <= 100;
+```
+
+## `OR` — хотя бы одно условие выполняется
+
+```sql
+SELECT * FROM table_name
+WHERE var_name < 50 OR var_name > 300;
+```
+
+## `NOT` — отрицание условия
+
+```sql
+SELECT * FROM table_name
+WHERE NOT var_name = 100;
+```
