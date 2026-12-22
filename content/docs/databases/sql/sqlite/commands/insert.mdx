@@ -1,0 +1,23 @@
+---
+title: "Вставка в таблицу"
+---
+
+## `INSERT`
+
+SQLite автоматически присвоит значения столбцу `id`, если он объявлен как `INTEGER PRIMARY KEY`.
+
+### Добавление одной записи
+
+```sql
+INSERT INTO table_name (var_name1, var_name2)
+VALUES ('value', value);
+```
+
+### Добавление нескольких записей
+
+```sql
+INSERT INTO table_name (var_name1, var_name2)
+VALUES
+    ('value', value);
+    ('value', value);
+```
