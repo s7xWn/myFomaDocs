@@ -118,7 +118,7 @@ export function StickyTOC() {
                     key={item.url}
                     item={item}
                     autoScroll={false}
-                    className="font-medium text-fd-primary hover:text-fd-primary [&>svg]:hidden"
+                    className="py-1.5! font-medium text-fd-primary hover:text-fd-primary [&>svg]:hidden"
                     style={{ paddingInlineStart: 10 + Math.max(0, item.depth - 2) * 12 }}
                   />
                 ))}
