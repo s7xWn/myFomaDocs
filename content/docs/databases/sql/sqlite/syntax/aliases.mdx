@@ -1,0 +1,60 @@
+---
+title: "Aliases (псевдонимы)"
+---
+
+`AS` — ключевое слово SQL, позволяющее присвоить временное имя (псевдоним) столбцу, выражению или таблице в рамках запроса.
+
+<div className="hr-decor">✦</div>
+
+## Неявный псевдоним
+
+В SQLite ключевое слово `AS` можно опустить.
+
+Использование `AS` повышает читаемость запроса и упрощает работу со сложными выборками, особенно с `JOIN`.
+
+<div className="hr-decor">✦</div>
+
+## Псевдоним столбца
+
+```sql
+SELECT column_name AS alias_name
+FROM table_name;
+```
+
+<details>
+  <summary>Пример</summary>
+
+```sql
+SELECT name AS product_name, price AS product_price
+FROM products;
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## Псевдоним таблицы
+
+```sql
+SELECT alias_name.column_name
+FROM table_name AS alias_name;
+```
+
+<details>
+  <summary>Пример</summary>
+
+```sql
+SELECT p.name, p.price
+FROM products AS p;
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## Псевдоним выражения
+
+```sql
+SELECT price * 2 AS double_price
+FROM products;
+```
