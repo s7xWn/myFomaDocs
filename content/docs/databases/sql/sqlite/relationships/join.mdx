@@ -1,0 +1,38 @@
+---
+title: "JOIN"
+---
+
+JOIN позволяет объединить строки нескольких таблиц в одном запросе.
+
+| Вид JOIN          | Результат                                    |
+| ----------------- | -------------------------------------------- |
+| `INNER JOIN`      | Совпадающие записи                           |
+| `LEFT JOIN`       | Все записи левой таблицы и совпадения правой |
+| `RIGHT JOIN`      | Все записи правой таблицы и совпадения левой |
+| `FULL OUTER JOIN` | Все записи обеих таблиц                      |
+| `CROSS JOIN`      | Все возможные комбинации записей             |
+
+<div className="hr-decor">✦</div>
+
+## `INNER JOIN`
+
+```sql
+INNER JOIN table_name_ref
+    ON table_name.var_ref_id = table_name_ref.id
+```
+
+`ON` задаёт условие соединения таблиц.
+
+<details>
+  <summary>Пример</summary>
+
+Получим товары вместе с названиями их категорий.
+
+```sql
+SELECT products.name, products.price, categories.name
+FROM products
+INNER JOIN categories
+    ON products.category_id = categories.id;
+```
+
+</details>

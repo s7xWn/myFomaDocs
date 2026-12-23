@@ -1,0 +1,101 @@
+---
+title: "FOREIGN KEY"
+---
+
+Внешний ключ — столбец, ссылающийся на ключ другой таблицы.
+
+<details>
+  <summary>Пример создания связи</summary>
+
+Добавим внешний ключ в существующую таблицу `products`.
+
+```sql
+ALTER TABLE products
+ADD COLUMN category_id INTEGER REFERENCES categories(id);
+```
+
+Теперь у нас есть связь:
+
+```
+categories.id  (1) ────── (N)  products.category_id
+```
+
+</details>
+
+## Ограничение столбца (Column Constraint)
+
+```sql
+var_name INTEGER REFERENCES table_name_ref(id)
+```
+
+<details>
+  <summary>Пример создания таблицы</summary>
+
+Ограничение столбца (Column Constraint)
+
+```sql
+CREATE TABLE products (
+    id INTEGER PRIMARY KEY,
+    name TEXT,
+    category_id INTEGER REFERENCES categories(id)
+);
+```
+
+Оба варианта создают одинаковую связь.
+
+- `category_id` — внешний ключ.
+- `REFERENCES` — указание на связанную таблицу.
+- `categories` — родительская таблица.
+- `id` — столбец, на который ссылается внешний ключ.
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## Ограничение таблицы (Table Constraint)
+
+Также позволяет создавать составные внешние ключи из нескольких столбцов.
+
+```sql
+var_name INTEGER,
+FOREIGN KEY (var_name) REFERENCES table_name_ref(id)
+```
+
+<details>
+  <summary>Пример создания таблицы</summary>
+
+Ограничение таблицы (Table Constraint)
+
+```sql
+CREATE TABLE products (
+    id INTEGER PRIMARY KEY,
+    name TEXT,
+    category_id INTEGER,
+    FOREIGN KEY (category_id) REFERENCES categories(id)
+);
+```
+
+Оба варианта создают одинаковую связь.
+
+- `category_id` — внешний ключ.
+- `REFERENCES` — указание на связанную таблицу.
+- `categories` — родительская таблица.
+- `id` — столбец, на который ссылается внешний ключ.
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## Проверка ограничений `FOREIGN KEY` для текущего подключения к базе данных SQLite
+
+<Callout title='' type=''>
+
+Сам `PRAGMA` — специальная SQL-инструкция SQLite для управления настройками и получения служебной информации.
+
+</Callout>
+
+| Команда                      | Назначение                               |
+| ---------------------------- | ---------------------------------------- |
+| `PRAGMA foreign_keys = ON;`  | Включить проверку                        |
+| `PRAGMA foreign_keys = OFF;` | Отключить проверку                       |
+| `PRAGMA foreign_keys;`       | Получить текущее состояние (`1` или `0`) |
