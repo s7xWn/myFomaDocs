@@ -83,6 +83,48 @@ Pipeline может запускаться при git push, создании Mer
 
 <hr />
 
+### Merged YAML
+
+Merged YAML — объединённая конфигурация GitLab CI/CD, полученная после обработки основного файла `.gitlab-ci.yml` и файлов, подключённых через `include`.
+
+<details>
+  <summary>Пример</summary>
+
+```yaml title=".gitlab-ci.yml"
+include:
+  - local: ci/test.yml
+
+stages:
+  - test
+```
+
+```yaml title="ci/test.yml"
+run_tests:
+  stage: test
+  script:
+    - npm test
+```
+
+Результат объединения (Merged YAML):
+
+```yaml title="YAML"
+stages:
+  - test
+
+run_tests:
+  stage: test
+  script:
+    - npm test
+```
+
+</details>
+
+Объединённую и раскрытую конфигурацию можно посмотреть в <br/>
+**Build → Pipeline editor → Full configuration** <br/>
+Там также раскрываются `extends`, YAML-якоря и `!reference`.
+
+<hr />
+
 ### Проверка корректности конфигурации
 
 [CI Lint](./ci-lint.mdx) - встроенный инструмент GitLab для проверки корректности конфигурации
