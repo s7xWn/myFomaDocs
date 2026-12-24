@@ -32,6 +32,29 @@ SQLite — программа, которая хранит данные и вы�
 sqlite3 --version
 ```
 
+### MacOS (Homebrew)
+
+На MacBook SQLite уже встроен в macOS, поэтому обычно ничего устанавливать не нужно.
+
+Если нужна актуальная версия SQLite:
+
+```bash title='Bash'
+brew install sqlite
+```
+
+Добавить SQLite в `PATH`, чтобы использовать новую версию:
+
+```bash title='Bash'
+echo 'export PATH="$(brew --prefix sqlite)/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+```
+
 <div className="hr-decor">✦</div>
 
 ## Создание
+
+Чтобы создать базу данных:
+
+```bash title='Bash'
+sqlite3 database.db
+```
