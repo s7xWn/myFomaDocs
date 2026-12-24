@@ -1,0 +1,41 @@
+---
+title: "Constraints"
+---
+
+Constraints — это ограничения, которые SQLite проверяет при записи данных.
+
+<details>
+  <summary>Пример</summary>
+
+В таблице пользователей имя обязательно, а возраст должен быть неотрицательным
+
+```sql title="SQL"
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    age INTEGER NOT NULL CHECK (age >= 0)
+);
+
+INSERT INTO users (name, age) VALUES ('Анна', -5);
+-- Ошибка: нарушено ограничение CHECK
+```
+
+</details>
+
+Можно объявлять на уровне столбца и на уровне таблицы. Ограничение на уровне таблицы может проверять сразу несколько столбцов.
+
+<details>
+  <summary>Пример</summary>
+
+```sql title="SQL"
+CREATE TABLE project_members (
+    user_id INTEGER NOT NULL,
+    project_id INTEGER NOT NULL,
+    UNIQUE (user_id, project_id)
+);
+```
+
+- `NOT NULL` объявлено у каждого столбца и требует заполнить оба поля.
+- `UNIQUE (user_id, project_id)` объявлено на уровне таблицы и требует, чтобы пара значений была уникальной.
+
+</details>
