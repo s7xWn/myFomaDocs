@@ -1,0 +1,49 @@
+---
+title: "Stage"
+---
+
+Stage (этап) — это логическая группа задач (`Jobs`) внутри Pipeline в GitLab CI/CD.
+
+Этапы обычно выполняются последовательно, а задачи одного этапа могут выполняться параллельно.
+
+<details>
+  <summary>Пример</summary>
+
+Пример `.gitlab-ci.yml`
+
+```yaml title="YAML"
+stages:
+  - build
+  - test
+
+build_app:
+  stage: build
+  script:
+    - echo "Building"
+
+unit_tests:
+  stage: test
+  script:
+    - echo "Unit tests"
+
+integration_tests:
+  stage: test
+  script:
+    - echo "Integration tests"
+```
+
+Порядок выполнения:
+
+```
+             build_app
+                 │
+        ┌────────┴─────────┐
+    unit_tests      integration_tests
+```
+
+- stages — определяет список и порядок этапов.
+- stage — указывает, к какому этапу относится задача.
+
+По умолчанию следующий этап начинается после успешного завершения всех задач предыдущего этапа.
+
+</details>

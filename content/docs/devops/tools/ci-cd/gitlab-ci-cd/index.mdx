@@ -1,5 +1,5 @@
 ---
-title: "GitLab CI"
+title: "GitLab CI/CD"
 ---
 
 GitLab — платформа для хранения Git-репозиториев и автоматизации сборки, тестирования и доставки кода.
@@ -58,36 +58,3 @@ sudo EXTERNAL_URL='http<s>://<URL/LINK>' apt install gitlab-ce # установ�
 ## Установка через Docker Compose
 
 <div className="hr-decor">✦</div>
-
-## Пайплайн GitLab CI
-
-GitLab читает конфигурацию пайплайна из файла `.gitlab-ci.yml` в корне репозитория.
-После отправки коммита с этим файлом GitLab создаёт пайплайн, а его задания выполняет Runner, доступный проекту. [GitLab Runner](https://docs.gitlab.com/runner/)
-
-<details>
-<summary>Пример</summary>
-
-Пайплайн проекта Node.js сначала запускает тесты, затем собирает приложение. Пример рассчитан на Runner с поддержкой контейнерных образов и проект с `package-lock.json` и скриптами `test` и `build`.
-
-```yaml
-default:
-  image: node:24
-
-stages:
-  - test
-  - build
-
-test:
-  stage: test
-  script:
-    - npm ci
-    - npm test
-
-build:
-  stage: build
-  script:
-    - npm ci
-    - npm run build
-```
-
-</details>
