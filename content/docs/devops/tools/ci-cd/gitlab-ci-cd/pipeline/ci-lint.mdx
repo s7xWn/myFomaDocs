@@ -1,0 +1,28 @@
+---
+title: "CI Lint"
+---
+
+CI Lint — встроенный инструмент GitLab для проверки корректности конфигурации `.gitlab-ci.yml` перед запуском Pipeline.
+
+Проверяет:
+
+- Синтаксис YAML.
+- Допустимость ключевых слов и их значений.
+- Конфигурации, подключённые через `include`.
+- Логические ошибки в `rules` и `needs` при симуляции Pipeline.
+
+## Использование
+
+Build → Pipeline editor → Validate → Lint CI/CD sample
+
+### GitLab CLI
+
+```bash title="Bash"
+glab ci lint
+```
+
+Симуляция создания Pipeline:
+
+```bash title="Bash"
+glab ci lint --dry-run
+```
