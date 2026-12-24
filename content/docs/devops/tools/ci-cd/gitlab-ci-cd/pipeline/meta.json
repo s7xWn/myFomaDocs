@@ -6,6 +6,7 @@
     "ci-lint",
     "pipeline-editor",
     "pipeline-sources",
+    "predefined-variables",
     "..."
   ]
 }

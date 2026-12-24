@@ -1,0 +1,64 @@
+---
+title: "Predefined variables"
+---
+
+Predefined variables — предопределённые переменные, которые GitLab автоматически предоставляет в CI/CD.
+
+| Переменная                                     | Назначение                     |
+| ---------------------------------------------- | ------------------------------ |
+| [`CI_PIPELINE_SOURCE`](./pipeline-sources.mdx) | Источник запуска Pipeline.     |
+| `CI_PIPELINE_ID`                               | ID текущего Pipeline.          |
+| `CI_COMMIT_BRANCH`                             | Имя ветки.                     |
+| `CI_COMMIT_TAG`                                | Имя Git-тега.                  |
+| `CI_COMMIT_SHA`                                | SHA коммита.                   |
+| `CI_DEFAULT_BRANCH`                            | Ветка по умолчанию.            |
+| `CI_PROJECT_NAME`                              | Имя проекта.                   |
+| `CI_PROJECT_DIR`                               | Рабочая директория проекта.    |
+| `CI_JOB_ID`                                    | ID задачи.                     |
+| `CI_JOB_NAME`                                  | Имя задачи.                    |
+| `CI_JOB_STAGE`                                 | Название этапа задачи.         |
+| `CI_MERGE_REQUEST_IID`                         | Номер Merge Request в проекте. |
+
+<div className="hr-decor">✦</div>
+
+## Доступность переменных
+
+| Категория    | Когда становятся доступны   |
+| ------------ | --------------------------- |
+| Pre-pipeline | До создания Pipeline.       |
+| Pipeline     | Во время создания Pipeline. |
+| Job-only     | Во время выполнения Job.    |
+
+Переменные категории Job-only доступны в скриптах задачи.
+Для `rules` используются переменные категорий Pre-pipeline и Pipeline.
+
+`workflow: rules` управляет созданием Pipeline, а `rules` внутри Job — включением конкретной задачи.
+
+<details>
+  <summary>Использование в `rules`</summary>
+
+Запуск задачи только для Merge Request.
+
+```yaml title="YAML"
+run_tests:
+  stage: test
+  script:
+    - npm test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+```
+
+</details>
+
+<details>
+  <summary>Использование в `workflow: rules`</summary>
+
+Создание Pipeline только при `git push` в ветку по умолчанию.
+
+```yaml title="YAML"
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+```
+
+</details>
