@@ -1,5 +1,6 @@
 {
   "pages": [
+    "workflow-rules",
     "stage",
     "job",
     "--- ---",
