@@ -1,0 +1,25 @@
+---
+title: "STRICT"
+---
+
+В SQLite можно включить строгую проверку типов данных для таблицы с помощью `STRICT`.
+
+В режиме `STRICT` доступны типы `INT`, `INTEGER`, `REAL`, `TEXT`, `BLOB`, `ANY`.
+
+```sql
+CREATE TABLE inventory (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE,
+    price INTEGER NOT NULL CHECK (price >= 0),
+    stock INTEGER NOT NULL DEFAULT 0
+) STRICT;
+```
+
+При вставке данных SQLite проверяет возможность преобразования типа.
+
+```sql title="SQL"
+INSERT INTO users VALUES (1, 'Alex', '25'); -- Успешно
+INSERT INTO users VALUES (2, 'Max', 'abc'); -- Ошибка
+```
+
+3ий параметр ожидался `INTEGER`
