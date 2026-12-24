@@ -1,0 +1,84 @@
+---
+title: "Pipeline sources"
+---
+
+Pipeline source — событие, которое стало причиной создания Pipeline.
+
+Узнать источник можно с помощью встроенной переменной `$CI_PIPELINE_SOURCE`.
+
+<Callout title='' type=''>
+
+Вывести `$CI_PIPELINE_SOURCE` можно в логе Job через команду `echo`.
+
+<details>
+  <summary>Пример</summary>
+
+Добавить в `.gitlab-ci.yml` следующую задачу.
+
+```yaml title="YAML"
+debug_pipeline:
+  stage: test
+  script:
+    - 'echo "Pipeline source: $CI_PIPELINE_SOURCE"'
+```
+
+После запуска Pipeline перейди в Build → Pipelines → debug_pipeline.
+
+При запуске через git push в логе появится:
+
+```
+Pipeline source: push
+```
+
+При ручном запуске Pipeline через веб-интерфейс:
+
+```
+Pipeline source: web
+```
+
+</details>
+
+</Callout>
+
+| Значение              | Источник запуска                                   |
+| --------------------- | -------------------------------------------------- |
+| `push`                | Отправка коммита или тега через `git push`.        |
+| `merge_request_event` | Создание или обновление Merge Request.             |
+| `schedule`            | Запуск по расписанию.                              |
+| `web`                 | Ручной запуск Pipeline через веб-интерфейс GitLab. |
+| `api`                 | Запуск через GitLab API.                           |
+| `trigger`             | Запуск с помощью Trigger Token.                    |
+| `pipeline`            | Запуск из Pipeline другого проекта.                |
+| `parent_pipeline`     | Запуск дочернего Pipeline.                         |
+| `webide`              | Запуск через Web IDE.                              |
+
+<div className="hr-decor">✦</div>
+
+## Ограничение событий создания pipeline
+
+Для этого используется глобальная конструкция `workflow: rules` в `.gitlab-ci.yml`.
+
+<details>
+  <summary>Пример</summary>
+
+```yaml title="YAML"
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: always
+    - when: never
+```
+
+Pipeline будет создаваться только при ручном запуске через **Build → Pipelines → New pipeline**.
+
+| Источник              | Создание Pipeline |
+| --------------------- | ----------------- |
+| `web`                 | ✅                |
+| `push`                | ❌                |
+| `merge_request_event` | ❌                |
+| `schedule`            | ❌                |
+| `api`                 | ❌                |
+
+Правила проверяются сверху вниз до первого совпадения.
+
+</details>

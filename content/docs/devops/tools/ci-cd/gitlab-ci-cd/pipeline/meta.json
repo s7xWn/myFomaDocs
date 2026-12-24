@@ -1,3 +1,11 @@
 {
-  "pages": ["stage", "job", "--- ---", "ci-lint", "pipeline-editor", "..."]
+  "pages": [
+    "stage",
+    "job",
+    "--- ---",
+    "ci-lint",
+    "pipeline-editor",
+    "pipeline-sources",
+    "..."
+  ]
 }
