@@ -1,0 +1,36 @@
+---
+title: "workflow: rules"
+---
+
+`workflow: rules` — глобальная конструкция в `.gitlab-ci.yml`, определяющая условия создания Pipeline.
+
+Правила проверяются сверху вниз до первого совпадения.
+
+<details>
+  <summary>Пример</summary>
+
+```yaml title="YAML"
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+      when: always
+    - when: never
+```
+
+Pipeline создаётся только при запуске через веб-интерфейс GitLab.
+
+</details>
+
+`workflow: rules` поддерживает два значения `when`:
+
+- `always` — создать Pipeline.
+- `never` — запретить создание Pipeline.
+
+<div className="hr-decor">✦</div>
+
+## Отличие от `rules` внутри Job
+
+| Конструкция       | Назначение                                      |
+| ----------------- | ----------------------------------------------- |
+| `workflow: rules` | Управляет созданием Pipeline.                   |
+| `rules`           | Управляет включением конкретной Job в Pipeline. |
