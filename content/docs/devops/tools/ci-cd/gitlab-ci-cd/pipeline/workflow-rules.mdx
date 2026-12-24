@@ -28,6 +28,87 @@ Pipeline создаётся только при запуске через веб
 
 <div className="hr-decor">✦</div>
 
+## Защита от Duplicate Pipelines
+
+Duplicate Pipelines — ситуация, когда одно событие приводит к созданию нескольких Pipeline.
+
+<details>
+  <summary>Пример</summary>
+
+Допустим, разработчик работает над новой функциональностью.
+
+1. Создаёт ветку `feature/login`.
+2. Открывает Merge Request из `feature/login` в `main`.
+3. Вносит изменения и выполняет `git push`.
+
+В проекте используется такая конфигурация:
+
+```yaml title="YAML"
+run_tests:
+  stage: test
+  script:
+    - npm test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+```
+
+В результате одного `git push` создаются два Pipeline для одного коммита.
+
+```
+git push
+├── Branch Pipeline
+│   └── run_tests
+└── Merge Request Pipeline
+    └── run_tests
+```
+
+Одинаковые тесты выполняются дважды, расходуя дополнительные ресурсы Runner. Это и есть Duplicate Pipelines.
+
+</details>
+
+Решение через `workflow: rules`
+
+```yaml title="YAML"
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+      when: never
+
+    - when: always
+```
+
+- `- if: '$CI_PIPELINE_SOURCE == "merge_request_event"'`
+
+Если источником запуска является событие Merge Request, разрешить создание Pipeline.
+
+По умолчанию используется `when: always`.
+
+Проверяются три условия:
+
+- `$CI_PIPELINE_SOURCE == "push"` — произошёл Git Push.
+- `$CI_COMMIT_BRANCH` — существует имя текущей ветки.
+- `$CI_OPEN_MERGE_REQUESTS` — для этой ветки есть открытый Merge Request.
+
+`CI_OPEN_MERGE_REQUESTS` содержит информацию об открытых Merge Request для текущей ветки.
+
+Оператор `&&` означает логическое И.
+
+Если все три условия истинны, `when: never` запрещает создание Branch Pipeline.
+
+- `- when: always` - Если предыдущие правила не подошли, разрешить создание Pipeline.
+
+| Событие                         | Результат              |
+| ------------------------------- | ---------------------- |
+| `push` в ветку без открытого MR | Branch Pipeline        |
+| `push` в ветку с открытым MR    | Merge Request Pipeline |
+| Ручной запуск                   | Pipeline создаётся     |
+| Запуск по расписанию            | Pipeline создаётся     |
+
+<div className="hr-decor">✦</div>
+
 ## Отличие от `rules` внутри Job
 
 | Конструкция       | Назначение                                      |
