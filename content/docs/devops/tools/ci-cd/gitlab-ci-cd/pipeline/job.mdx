@@ -276,6 +276,105 @@ start_in: 30 minutes
 </details>
 
 <details>
+  <summary>`needs: []`</summary>
+
+Запуск Job без ожидания предыдущих этапов.
+
+```yaml title="YAML"
+lint:
+  stage: test
+  needs: []
+  script:
+    - echo "Linting source code"
+```
+
+Job `lint` станет доступна для запуска сразу после создания Pipeline. Для её выполнения необходим свободный Runner.
+
+</details>
+
+<details>
+  <summary>`needs:job`</summary>
+
+Указание Job, от которой зависит текущая задача.
+
+```yaml title="YAML"
+test_frontend:
+  stage: test
+  needs:
+    - job: build_frontend
+  script:
+    - echo "Testing frontend"
+```
+
+Job `test_frontend` начнёт выполняться после успешного завершения `build_frontend`.
+
+Сокращённая запись зависимости.
+
+```yaml title="YAML"
+needs:
+  - build_frontend
+```
+
+</details>
+
+<details>
+  <summary>`needs:artifacts`</summary>
+
+Управление загрузкой артефактов Job, указанной в `needs`.
+
+```yaml title="YAML"
+build_app:
+  stage: build
+  script:
+    - mkdir -p dist
+    - echo "Build result" > dist/app.txt
+  artifacts:
+    paths:
+      - dist/
+
+test_app:
+  stage: test
+  needs:
+    - job: build_app
+      artifacts: true
+  script:
+    - test -f dist/app.txt
+```
+
+- `true` — загрузить артефакты указанной задачи (по умолчанию).
+- `false` — дождаться выполнения задачи без загрузки её артефактов.
+
+При использовании `needs` загружаются артефакты только тех Job, которые перечислены в зависимостях и для которых разрешена загрузка.
+
+</details>
+
+<details>
+  <summary>`needs:optional`</summary>
+
+Зависимость от задачи, если она присутствует в Pipeline.
+
+```yaml title="YAML"
+report:
+  stage: deploy
+  needs:
+    - job: build_app
+    - job: test_app
+      optional: true
+  script:
+    - echo "Generating report"
+```
+
+- Если `test_app` включена в Pipeline, Job `report` дождётся завершения обеих задач.
+- Если `test_app` исключена через `rules`, Job `report` дождётся только `build_app`.
+- `optional: false` (по умолчанию) требует присутствия указанной Job в Pipeline. Если её нет, GitLab не сможет создать Pipeline.
+
+Если все зависимости являются необязательными и отсутствуют в Pipeline, задача становится доступна для запуска сразу после создания Pipeline, как при `needs: []`.
+
+[Документация GitLab — needs](https://docs.gitlab.com/ci/yaml/#needs)
+
+</details>
+
+<details>
   <summary>`allow_failure`</summary>
 
 Определяет влияние ошибки Job на результат Pipeline.
@@ -391,3 +490,71 @@ interruptible: true
 | `secrets`      | Получение секретов.                           |
 
 <hr />
+
+<div className="hr-decor">✦</div>
+
+## DAG
+
+DAG (Directed Acyclic Graph) — направленный ациклический граф, описывающий зависимости между Job в Pipeline.
+
+`needs` позволяет явно указать, от каких задач зависит конкретная Job.
+
+### Выполнение без `needs`
+
+По умолчанию GitLab ожидает завершения всех Job предыдущего этапа.
+
+```
+     build_frontend     build_backend
+            │                  │
+            └────────┬─────────┘
+                     │
+            ┌────────┴─────────┐
+     test_frontend      test_backend
+```
+
+### Выполнение с `needs`
+
+Каждая Job может начать выполнение сразу после завершения своих зависимостей.
+
+```
+     build_frontend     build_backend
+            │                  │
+     test_frontend      test_backend
+```
+
+<details>
+  <summary>Пример `.gitlab-ci.yml`</summary>
+
+```yaml title=".gitlab-ci.yml"
+stages:
+  - build
+  - test
+
+build_frontend:
+  stage: build
+  script:
+    - echo "Building frontend"
+
+build_backend:
+  stage: build
+  script:
+    - echo "Building backend"
+
+test_frontend:
+  stage: test
+  needs:
+    - build_frontend
+  script:
+    - echo "Testing frontend"
+
+test_backend:
+  stage: test
+  needs:
+    - build_backend
+  script:
+    - echo "Testing backend"
+```
+
+Если `build_frontend` завершится раньше `build_backend`, тестирование frontend сможет начаться сразу.
+
+</details>
