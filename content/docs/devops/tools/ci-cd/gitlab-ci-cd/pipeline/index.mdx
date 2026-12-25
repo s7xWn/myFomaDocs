@@ -27,6 +27,88 @@ Pipeline
 
 <div className="hr-decor">✦</div>
 
+## Запуск Pipeline - ручной
+
+При ручном запуске
+
+**Build → Pipelines → New pipeline**
+
+можно передавать параметры, определяющие поведение Pipeline.
+
+<hr />
+
+### Inputs
+
+`inputs` — типизированные входные параметры Pipeline, объявляемые через `spec:inputs`.
+
+<details>
+  <summary>Пример</summary>
+
+```yaml title="YAML"
+spec:
+  inputs:
+    environment:
+      type: string
+      default: staging
+      options:
+        - staging
+        - production
+---
+deploy:
+  script:
+    - echo "Deploy to $[[ inputs.environment ]]"
+```
+
+В интерфейсе появится выпадающий список выбора окружения.
+
+Inputs поддерживают типы, значения по умолчанию и проверку допустимых значений.
+
+Доступны в New pipeline с GitLab 17.11.
+С GitLab 18.1 функция общедоступна.
+
+</details>
+
+### Variables
+
+Можно передавать переменные окружения при запуске Pipeline.
+
+<details>
+  <summary>Пример</summary>
+
+```yaml title="YAML"
+variables:
+  DEPLOY_ENV:
+    description: "Окружение для развёртывания"
+    value: "staging"
+
+deploy:
+  script:
+    - echo "Deploy to $DEPLOY_ENV"
+```
+
+Значение `DEPLOY_ENV` можно изменить в интерфейсе перед запуском.
+
+</details>
+
+<hr />
+
+### Permissions
+
+Доступ к передаче Pipeline variables регулируется в
+
+**Settings → CI/CD → Variables → Minimum role to use pipeline variables**
+
+| Значение         | Кто может передавать переменные |
+| ---------------- | ------------------------------- |
+| `developer`      | Developer и выше.               |
+| `maintainer`     | Maintainer и выше.              |
+| `owner`          | Только Owner.                   |
+| `no_one_allowed` | Запрещено всем.                 |
+
+Для параметризации Pipeline GitLab рекомендует использовать `inputs`.
+
+<div className="hr-decor">✦</div>
+
 ## `.gitlab-ci.yml` - конфигурационный файл
 
 `.gitlab-ci.yml` — конфигурационный файл GitLab CI/CD в формате YAML, который определяет структуру и правила выполнения Pipeline.
