@@ -109,6 +109,114 @@ deploy:
 
 <div className="hr-decor">✦</div>
 
+## Запуск Pipeline через API
+
+GitLab позволяет создавать Pipeline программно с помощью HTTP-запросов.
+Для аутентификации можно использовать разные виды токенов.
+
+| Токен                       | Назначение                       | `CI_PIPELINE_SOURCE` |
+| --------------------------- | -------------------------------- | -------------------- |
+| Pipeline Trigger Token      | Запуск Pipeline внешней системой | `trigger`            |
+| `CI_JOB_TOKEN`              | Запуск Pipeline из другой Job    | `pipeline`           |
+| Personal Access Token (PAT) | Работа с GitLab API              | `api`                |
+
+<hr />
+
+### Pipeline Trigger Token
+
+Специальный токен для запуска Pipeline в конкретном проекте.
+Использует права пользователя, создавшего токен.
+
+Создаётся через:
+
+**Settings → CI/CD → Pipeline trigger tokens**
+
+<details>
+  <summary>Пример запуска Pipeline из терминала или внешней системы.</summary>
+
+```bash title="Bash"
+curl --request POST \
+  --form "token=$TRIGGER_TOKEN" \
+  --form "ref=main" \
+  "https://gitlab.example.com/api/v4/projects/123/trigger/pipeline"
+```
+
+- `123` — ID проекта.
+- `ref` — ветка или тег.
+- `token` — токен для запуска Pipeline.
+
+</details>
+
+<hr />
+
+### `CI_JOB_TOKEN`
+
+Временный токен, автоматически создаваемый GitLab для каждой выполняющейся Job.
+
+Для этого нужно настроить разрешения в целевом проекте через
+
+**Settings → CI/CD → Job token permissions**
+
+Токен перестаёт действовать после завершения Job.
+
+<details>
+  <summary>Пример</summary>
+
+Например, после успешной сборки проекта A можно запустить Pipeline проекта B для интеграционного тестирования.
+
+```yaml title="YAML"
+trigger_project_b:
+  script:
+    - |
+      curl --fail --request POST \
+        --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+        --form "ref=main" \
+        "$CI_API_V4_URL/projects/456/trigger/pipeline"
+```
+
+</details>
+
+<hr />
+
+### Personal Access Token (PAT)
+
+Персональный токен пользователя для работы с GitLab API.
+
+С помощью PAT с разрешением api можно создавать Pipeline, управлять репозиториями, Merge Requests и другими ресурсами в пределах прав пользователя.
+
+```bash title="Bash"
+curl --request POST \
+  --header "PRIVATE-TOKEN: $PAT" \
+  "https://gitlab.example.com/api/v4/projects/123/pipeline?ref=main"
+```
+
+<hr />
+
+### Разрешение источников
+
+Чтобы разрешить создание Pipeline только тремя рассмотренными способами,
+необходимо настроить `workflow: rules`.
+
+```yaml title="YAML"
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "trigger"'
+    - if: '$CI_PIPELINE_SOURCE == "pipeline"'
+    - if: '$CI_PIPELINE_SOURCE == "api"'
+    - when: never
+```
+
+<hr />
+
+### Безопасность
+
+- Используй `spec:inputs` для проверки передаваемых параметров.
+- Храни токены в защищённых CI/CD variables или хранилищах секретов.
+- Выдавай токенам только необходимые.
+- Используй временный `CI_JOB_TOKEN` для взаимодействия между Pipeline, когда хватает его полномочий.
+
+<div className="hr-decor">✦</div>
+
 ## `.gitlab-ci.yml` - конфигурационный файл
 
 `.gitlab-ci.yml` — конфигурационный файл GitLab CI/CD в формате YAML, который определяет структуру и правила выполнения Pipeline.

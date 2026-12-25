@@ -62,3 +62,34 @@ workflow:
 ```
 
 </details>
+
+<div className="hr-decor">✦</div>
+
+## Job-only
+
+### `CI_JOB_TOKEN`
+
+Временный токен, автоматически создаваемый GitLab для каждой выполняющейся Job.
+
+Для этого нужно настроить разрешения в целевом проекте через
+
+**Settings → CI/CD → Job token permissions**
+
+Токен перестаёт действовать после завершения Job.
+
+<details>
+  <summary>Пример</summary>
+
+Например, после успешной сборки проекта A можно запустить Pipeline проекта B для интеграционного тестирования.
+
+```yaml title="YAML"
+trigger_project_b:
+  script:
+    - |
+      curl --fail --request POST \
+        --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+        --form "ref=main" \
+        "$CI_API_V4_URL/projects/456/trigger/pipeline"
+```
+
+</details>
