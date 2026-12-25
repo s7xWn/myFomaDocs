@@ -3,6 +3,8 @@
     "workflow-rules",
     "stage",
     "job",
+    "artifacts",
+    "reports",
     "--- ---",
     "ci-lint",
     "pipeline-editor",

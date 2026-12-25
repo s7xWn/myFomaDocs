@@ -1,0 +1,41 @@
+---
+title: "Reports"
+---
+
+`artifacts:reports` — механизм загрузки специализированных отчётов, которые GitLab умеет обрабатывать.
+
+<details>
+  <summary>Пример результата тестирования `pytest`</summary>
+
+```yaml title="YAML"
+run_tests:
+  stage: test
+  script:
+    - pytest --junitxml=report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
+    paths:
+      - report.xml
+```
+
+</details>
+
+GitLab обработает XML-файл и отобразит результаты тестов в интерфейсе Pipeline и Merge Request.
+
+<div className="hr-decor">✦</div>
+
+## Типы отчётов
+
+| Тип                  | Назначение                               |
+| -------------------- | ---------------------------------------- |
+| `junit`              | Результаты тестирования.                 |
+| `coverage_report`    | Покрытие кода тестами.                   |
+| `codequality`        | Качество кода.                           |
+| `dotenv`             | Передача переменных окружения между Job. |
+| `sast`               | Статический анализ безопасности.         |
+| `dast`               | Динамический анализ безопасности.        |
+| `container_scanning` | Анализ уязвимостей контейнеров.          |
+
+Некоторые типы отчётов зависят от редакции GitLab.
