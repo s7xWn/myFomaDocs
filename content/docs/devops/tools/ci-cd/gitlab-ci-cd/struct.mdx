@@ -1,0 +1,66 @@
+---
+title: "Струкутра (namespace, group, subgroup, project)"
+---
+
+В GitLab Namespace, Group, Subgroup и Project используются для организации проектов и управления правами доступа.
+
+| Термин        | Описание                                                                                           |
+| ------------- | -------------------------------------------------------------------------------------------------- |
+| **Namespace** | Пространство имён, в котором размещаются проекты. Может быть личным или групповым.                 |
+| **Group**     | Группа, объединяющая проекты, подгруппы и участников.                                              |
+| **Subgroup**  | Вложенная группа внутри другой группы.                                                             |
+| **Project**   | Проект, содержащий Git-репозиторий, Issues, Merge Requests, CI/CD и другие инструменты разработки. |
+
+Пример структуры
+
+```
+GitLab
+├── ivan                     # Personal namespace
+│   └── my-website           # Project
+│
+└── company                  # Group
+    ├── frontend             # Subgroup
+    │   ├── website          # Project
+    │   └── admin-panel      # Project
+    └── backend              # Subgroup
+        ├── api              # Project
+        └── auth-service     # Project
+```
+
+<Callout title='' type='tip'>
+
+В корпоративных GitLab Dedicated и GitLab Self-Managed администраторы могут запретить создание проектов в личных пространствах имён (Personal Namespace).
+
+При этом группы и подгруппы сами являются пространствами имён (Group Namespace).
+
+```
+gitlab.company.ru
+├── infrastructure                  # Group
+│   ├── terraform                   # Project
+│   └── ansible                     # Project
+└── development                     # Group
+    ├── frontend                    # Subgroup
+    │   └── website                 # Project
+    └── backend                     # Subgroup
+        └── api                     # Project
+```
+
+</Callout>
+
+<div className="hr-decor">✦</div>
+
+## Настройка
+
+### namespace
+
+#### Отключение создания проектов в личных пространствах имён
+
+Администратор устанавливает параметр `Default projects limit` в `0`:
+
+**Admin → Settings → General → Account and limit**
+
+Для существующих пользователей лимит устанавливается отдельно.
+
+Такой подход позволяет компании централизованно управлять репозиториями, правами доступа, CI/CD и политиками безопасности.
+
+Это настраиваемая корпоративная политика, доступная в GitLab Dedicated и GitLab Self-Managed.
