@@ -6,6 +6,26 @@ title: "Настройка"
 /etc/gitlab-runner/config.toml
 ```
 
+<div className="hr-decor">✦</div>
+
+## Параметры
+
+### `concurrent`, `limit`, `request_concurrency`
+
+- `concurrent` — общий лимит одновременно выполняемых задач для установки GitLab Runner.
+- `limit` — лимит задач для конкретного зарегистрированного Runner.
+- `request_concurrency` — количество одновременных запросов новых задач к GitLab.
+
+<div className="hr-decor">✦</div>
+
+## Масштабирование GitLab Runner
+
+Для автоматического масштабирования используются Docker Autoscaler, Instance Executor или Kubernetes Executor совместно с механизмами масштабирования кластера.
+
+На уровне пайплайна можно использовать `parallel` и `parallel:matrix` для создания нескольких экземпляров Job.
+
+<div className="hr-decor">✦</div>
+
 ## Ослабление изоляции контейнеров для доверенного учебного Runner
 
 Стандартный профиль безопасности Docker ограничивает системные вызовы, необходимые RootlessKit для запуска BuildKit.
