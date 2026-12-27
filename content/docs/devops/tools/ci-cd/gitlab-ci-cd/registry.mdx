@@ -2,7 +2,35 @@
 title: "Container Registry"
 ---
 
-## Проверьте состояние Registry
+GitLab предоставляет встроенный реестр контейнерных образов и предопределённые переменные для аутентификации.
+
+Для версионирования образов используют SHA коммита, Git-теги или digest образа.
+Для скачивания образов из Kubernetes можно настроить `imagePullSecrets` с Deploy Token, имеющим `read_registry`.
+
+<details>
+  <summary>Пример</summary>
+
+```yaml title="YAML"
+build:
+  stage: build
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA" .
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
+```
+
+</details>
+
+## Основные переменные
+
+- `CI_REGISTRY` — адрес реестра.
+- `CI_REGISTRY_IMAGE` — путь образа проекта.
+- `CI_REGISTRY_USER` — пользователь для аутентификации.
+- `CI_REGISTRY_PASSWORD` — временный пароль.
+
+<div className="hr-decor">✦</div>
+
+## Проверка состояния Registry
 
 Если GitLab установлен через Omnibus, выполните на сервере GitLab:
 
