@@ -150,7 +150,7 @@ Docker запускает процессы Linux-контейнера на уж�
 
 Docker запускает `ps` как первый процесс в отдельном пространстве имён PID. В выводе у `ps` будет номер `1`. На Docker-хосте тот же процесс имеет свой номер в пространстве имён хоста.
 
-```bash
+```bash title="Bash"
 docker run --rm alpine ps
 ```
 
@@ -161,7 +161,7 @@ docker run --rm alpine ps
 
 Лимит `--memory=256m` задаёт общий предел памяти для процессов контейнера. Параметр `--cpus=1` ограничивает их суммарное процессорное время объёмом, доступным одному логическому процессору. На Docker-хосте с `cgroups v2` файл `memory.max` показывает лимит памяти в байтах.
 
-```bash
+```bash title="Bash"
 docker run --rm --memory=256m --cpus=1 alpine cat /sys/fs/cgroup/memory.max
 # 268435456
 ```
@@ -182,30 +182,70 @@ docker run --rm --memory=256m --cpus=1 alpine cat /sys/fs/cgroup/memory.max
 
 Удаляем старые/конфликтующие пакеты
 
-```bash
+```bash title="Bash"
 sudo apt remove -y docker.io docker-doc docker-compose podman-docker containerd runc
 ```
 
 Обновляем систему
 
-```bash
+```bash title="Bash"
 sudo apt update
 sudo apt upgrade -y
 ```
 
 Устанавливаем необходимые пакеты (`ca-certificates`, `curl`)
 
-```bash
+```bash title="Bash"
 sudo apt install -y ca-certificates curl
 ```
 
 Добавляем официальный GPG-ключ Docker
 
-```bash
+```bash title="Bash"
 sudo install -m 0755 -d /etc/apt/keyrings
 sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg \
   -o /etc/apt/keyrings/docker.asc
 sudo chmod a+r /etc/apt/keyrings/docker.asc
+```
+
+Добавляем репозиторий Docker
+
+```bash title="Bash"
+sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+
+sudo apt update
+```
+
+Установливаем Docker
+
+```bash title="Bash"
+sudo apt install -y docker-ce \
+  docker-ce-cli \
+  containerd.io \
+  docker-buildx-plugin \
+  docker-compose-plugin
+```
+
+Запускаем Docker и включаем автозапуск
+
+```bash title="Bash"
+sudo systemctl enable --now docker
+sudo systemctl status docker
+```
+
+Проверяем установку
+
+```bash title="Bash"
+docker --version
+docker compose version
+sudo docker run --rm hello-world
 ```
 
 <hr />
