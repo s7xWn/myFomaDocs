@@ -1,0 +1,195 @@
+---
+title: "Runner"
+---
+
+GitLab Runner — приложение, которое получает задания (Jobs) от GitLab, выполняет их и отправляет результаты обратно.
+
+GitLab Runner может устанавливаться на отдельных физических серверах, виртуальных машинах, в Docker или Kubernetes.
+
+<div className="hr-decor">✦</div>
+
+## Архитектура
+
+```
+GitLab Server
+│
+├── Server 1 — GitLab Runner (Linux, Docker)
+├── Server 2 — GitLab Runner (Linux, Shell)
+├── Server 3 — GitLab Runner (Windows)
+└── Kubernetes — GitLab Runner
+```
+
+Все эти Runner могут работать с одним экземпляром GitLab.
+
+<div className="hr-decor">✦</div>
+
+## Типы Runner
+
+| Тип               | Область применения               |
+| ----------------- | -------------------------------- |
+| `Instance Runner` | Проекты всего экземпляра GitLab. |
+| `Group Runner`    | Проекты группы и её подгрупп.    |
+| `Project Runner`  | Назначенные ему проекты.         |
+
+<div className="hr-decor">✦</div>
+
+## Конфигурация зарегистрированных Runner
+
+Конфигурация зарегистрированных Runner хранится в файле:
+
+```
+/etc/gitlab-runner/config.toml
+```
+
+<div className="hr-decor">✦</div>
+
+## 1. Установка GitLab Runner
+
+### (Ubuntu)
+
+```bash title="Bash"
+curl -L "https://packages.gitlab.com/install/repositories/runner/gitlab-runner/script.deb.sh" -o script.deb.sh
+
+less script.deb.sh
+
+sudo bash script.deb.sh
+```
+
+<div className="hr-decor">✦</div>
+
+## 2. Создание Runner в GitLab
+
+В зависимости от типа Runner:
+
+| Тип      | Раздел интерфейса                    |
+| -------- | ------------------------------------ |
+| Instance | Admin → CI/CD → Runners              |
+| Group    | Group → Build → Runners              |
+| Project  | Project → Settings → CI/CD → Runners |
+
+**Create runner**, указываем необходимые параметры и получаем **Runner Authentication Token** с префиксом `glrt-`.
+
+### Tags
+
+Теги определяют, какие задания (Jobs) может выполнять Runner. Указываются через запятую.
+
+<details>
+  <summary>Пример</summary>
+
+```
+linux, docker, build
+```
+
+</details>
+
+В файле `.gitlab-ci.yml` можно выбрать Runner по тегам:
+
+```yaml title="YAML"
+build:
+  tags:
+    - linux
+    - docker
+  script:
+    - echo "Building application"
+```
+
+Runner должен иметь все теги, указанные в задании.
+
+Теги являются произвольными названиями. Например, тег `docker` сам по себе не настраивает Docker Executor.
+
+#### Run untagged jobs
+
+Разрешает выполнение заданий, у которых отсутствует параметр `tags`.
+
+- Включено — Runner выполняет задания без тегов и задания с подходящими тегами.
+- Выключено — Runner выполняет только задания с подходящими тегами.
+
+<hr />
+
+### Configuration (optional)
+
+#### Runner description
+
+Название или описание Runner, отображаемое в интерфейсе GitLab.
+
+<details>
+  <summary>Пример</summary>
+
+ubuntu-docker-runner-01
+
+</details>
+
+#### Paused
+
+Приостанавливает получение новых заданий.
+
+Используется при техническом обслуживании Runner, обновлении сервера или временном отключении.
+
+#### Protected
+
+Ограничивает выполнение заданий защищёнными ветками (Protected Branches) и защищёнными Git-тегами (Protected Tags).
+
+Например, для выполнения развёртывания из защищённой ветки `main` в Production.
+
+#### Maximum job timeout
+
+Максимальное время выполнения одного задания в секундах.
+
+| Значение | Время              |
+| -------: | ------------------ |
+|    `600` | 10 минут (минимум) |
+|   `1800` | 30 минут           |
+|   `3600` | 1 час              |
+|   `7200` | 2 часа             |
+
+При превышении лимита задание завершается с ошибкой.
+
+Если поле пустое, используется лимит проекта. Если заданы оба лимита, применяется меньший из них.
+
+<div className="hr-decor">✦</div>
+
+## 3. Регистрация Runner
+
+На сервере, где установлен GitLab Runner, выполняем:
+
+```bash title="Bash"
+sudo gitlab-runner register
+```
+
+<details>
+  <summary>Пример с самого GitLab</summary>
+
+```bash title="Bash"
+gitlab-runner register  --url http://10.97.0.96  --token glrt-RAef9cU3ztafzWTyruBn4Wc6OQpvOjEKdDoyCnU6MQ8.01.170w8f9x3
+```
+
+</details>
+
+Указать следующие параметры:
+
+- `URL` — адрес экземпляра GitLab (например `https://gitlab.company.ru`).
+- `Token` — токен аутентификации Runner.
+- `Name` — название Runner.
+- `Executor` — способ выполнения заданий.
+
+| Executor            | Где выполняются задания                        |
+| ------------------- | ---------------------------------------------- |
+| `shell`             | В операционной системе сервера.                |
+| `docker`            | В Docker-контейнерах.                          |
+| `kubernetes`        | В Kubernetes Pods.                             |
+| `ssh`               | На удалённом сервере через SSH.                |
+| `docker-autoscaler` | На автоматически создаваемых машинах с Docker. |
+
+### Проверка Runner
+
+| Команда  | Назначение                                                |
+| -------- | --------------------------------------------------------- |
+| `status` | Проверяет состояние службы GitLab Runner.                 |
+| `list`   | Выводит зарегистрированные Runner.                        |
+| `verify` | Проверяет подключение зарегистрированных Runner к GitLab. |
+
+```bash title="Bash"
+sudo gitlab-runner status
+sudo gitlab-runner list
+sudo gitlab-runner verify
+```
