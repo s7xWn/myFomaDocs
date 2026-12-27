@@ -27,6 +27,49 @@ Pipeline
 
 <div className="hr-decor">✦</div>
 
+## Parent-Child Pipeline
+
+Parent-Child Pipeline — запуск дочернего пайплайна в рамках одного проекта.
+
+Подходит для монорепозиториев и сложных пайплайнов.
+
+<details>
+  <summary>Пример</summary>
+
+```yaml title="YAML"
+backend:
+  trigger:
+    include: backend/.gitlab-ci.yml
+    strategy: mirror
+```
+
+</details>
+
+<div className="hr-decor">✦</div>
+
+## Multi-Project Pipeline
+
+Multi-Project Pipeline — запуск пайплайна в другом проекте.
+
+Подходит для взаимодействия микросервисов и централизованного управления развёртыванием.
+
+<details>
+  <summary>Пример</summary>
+
+```yaml title="YAML"
+deploy:
+  trigger:
+    project: infrastructure/deploy
+    branch: main
+    strategy: mirror
+```
+
+`strategy: mirror` позволяет синхронизировать статус trigger Job со статусом дочернего пайплайна.
+
+</details>
+
+<div className="hr-decor">✦</div>
+
 ## Запуск Pipeline - ручной
 
 При ручном запуске
@@ -270,6 +313,35 @@ deploy_app:
 GitLab читает этот файл, формирует Pipeline и передаёт задачи доступным Runner для выполнения.
 
 Pipeline может запускаться при git push, создании Merge Request, по расписанию или вручную.
+
+<hr />
+
+### `include`, `extends`
+
+- `include` — подключение конфигурации из других файлов, репозиториев и CI/CD Components.
+- `extends` — наследование настроек другой Job.
+
+<details>
+  <summary>Пример</summary>
+
+```yaml title="YAML"
+include:
+  - project: "devops/ci-templates"
+    ref: v1.0.0
+    file: "/docker-build.yml"
+
+.base:
+  image: alpine:3.22
+  tags:
+    - docker
+
+test:
+  extends: .base
+  script:
+    - echo "Running tests"
+```
+
+</details>
 
 <hr />
 

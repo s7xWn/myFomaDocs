@@ -2,7 +2,8 @@
 title: "workflow: rules"
 ---
 
-`workflow: rules` — глобальная конструкция в `.gitlab-ci.yml`, определяющая условия создания Pipeline.
+`workflow: rules` — глобальная конструкция в `.gitlab-ci.yml`, определяющая условия создания Pipeline. <br/>
+Обычные `rules` управляют отдельными задачами.
 
 Правила проверяются сверху вниз до первого совпадения.
 
@@ -31,6 +32,8 @@ Pipeline создаётся только при запуске через веб
 ## Защита от Duplicate Pipelines
 
 Duplicate Pipelines — ситуация, когда одно событие приводит к созданию нескольких Pipeline.
+
+При push в ветку с открытым Merge Request могут одновременно запускаться branch pipeline и merge request pipeline.
 
 <details>
   <summary>Пример</summary>
