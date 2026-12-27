@@ -1,0 +1,43 @@
+---
+title: "Container Registry"
+---
+
+## Проверьте состояние Registry
+
+Если GitLab установлен через Omnibus, выполните на сервере GitLab:
+
+```bash title="Bash"
+sudo gitlab-ctl status registry
+```
+
+Пустой вывод означает, что служба Registry отсутствует среди управляемых служб GitLab. Вероятнее всего, она отключена.
+
+<div className="hr-decor">✦</div>
+
+## Включение
+
+```bash title="Bash"
+sudo nano /etc/gitlab/gitlab.rb
+```
+
+Добавить или изменить параметры:
+
+<Callout title='' type='warn'>
+
+Обратить внимание на `HTTP` или `HTTPS`!
+
+</Callout>
+
+```ruby title="/etc/gitlab/gitlab.rb" lineNumbers=1205
+registry_external_url 'http://address:5050'
+```
+
+```ruby title="/etc/gitlab/gitlab.rb" lineNumbers=1225
+registry['enable'] = true
+```
+
+Применить конфигурацию:
+
+```bash title="Bash"
+sudo gitlab-ctl reconfigure
+```

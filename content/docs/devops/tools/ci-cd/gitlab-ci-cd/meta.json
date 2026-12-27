@@ -1,3 +1,11 @@
 {
-  "pages": ["struct", "roles", "...", "--- CI/CD ---", "pipeline", "runner"]
+  "pages": [
+    "struct",
+    "roles",
+    "registry",
+    "...",
+    "--- CI/CD ---",
+    "pipeline",
+    "runner"
+  ]
 }
