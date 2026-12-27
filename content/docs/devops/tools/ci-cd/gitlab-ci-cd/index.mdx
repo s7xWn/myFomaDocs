@@ -58,3 +58,98 @@ sudo EXTERNAL_URL='http<s>://<URL/LINK>' apt install gitlab-ce # установ�
 ## Установка через Docker Compose
 
 <div className="hr-decor">✦</div>
+
+## Архитектура GitLab
+
+GitLab представляет собой комплекс взаимодействующих сервисов. При установке GitLab Self-Managed через Omnibus большинство компонентов разворачиваются на одном сервере.
+
+В крупных инфраструктурах PostgreSQL, Redis, Gitaly, Sidekiq, Container Registry и другие компоненты могут размещаться на отдельных серверах.
+
+```mermaid
+flowchart TD
+    User[Пользователь] --> NGINX
+    NGINX --> Workhorse
+    Workhorse --> Puma
+    Puma --> Rails[GitLab Rails]
+    Rails --> PostgreSQL
+    Rails --> Redis
+    Rails --> Gitaly
+    Redis --> Sidekiq
+    User -->|SSH| Shell[GitLab Shell]
+    Shell --> Gitaly
+    Gitaly --> Repositories[Git-репозитории]
+    NGINX --> Registry[Container Registry]
+    Runner[GitLab Runner] -->|HTTP/HTTPS| NGINX
+```
+
+### Управление компонентами
+
+В GitLab Omnibus для управления службами используется `gitlab-ctl`.
+
+```bash title="Bash"
+# Состояние всех служб
+sudo gitlab-ctl status
+
+# Запуск отдельной службы
+sudo gitlab-ctl start nginx
+
+# Остановка отдельной службы
+sudo gitlab-ctl stop nginx
+
+# Перезапуск отдельной службы
+sudo gitlab-ctl restart nginx
+
+# Просмотр логов
+sudo gitlab-ctl tail nginx
+
+# Применение конфигурации
+sudo gitlab-ctl reconfigure
+```
+
+### Основной файл конфигурации
+
+Основной файл конфигурации:
+
+```
+/etc/gitlab/gitlab.rb
+```
+
+<hr />
+
+### Основные компоненты
+
+| Компонент            | Назначение                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| **NGINX**            | Веб-сервер и обратный прокси для входящих HTTP/HTTPS-запросов.                       |
+| **GitLab Workhorse** | Обработка ресурсоёмких HTTP-запросов, загрузок файлов и Git-операций.                |
+| **Puma**             | Сервер приложений, запускающий GitLab Rails.                                         |
+| **GitLab Rails**     | Основное приложение GitLab, реализующее веб-интерфейс, API и бизнес-логику.          |
+| **PostgreSQL**       | Хранение пользователей, проектов, прав доступа, Issues, Merge Requests и метаданных. |
+| **Redis**            | Кэширование, хранение сессий и очередей фоновых задач.                               |
+| **Sidekiq**          | Выполнение фоновых задач.                                                            |
+| **Gitaly**           | Хранение и выполнение операций с Git-репозиториями.                                  |
+| **GitLab Shell**     | Обработка Git-операций через SSH.                                                    |
+
+### Дополнительные компоненты
+
+| Компонент              | Назначение                                                               |
+| ---------------------- | ------------------------------------------------------------------------ |
+| **GitLab Runner**      | Выполнение заданий CI/CD.                                                |
+| **Container Registry** | Хранение контейнерных образов.                                           |
+| **Package Registry**   | Хранение программных пакетов.                                            |
+| **GitLab Pages**       | Публикация статических сайтов.                                           |
+| **GitLab KAS**         | Взаимодействие GitLab с Kubernetes через GitLab Agent.                   |
+| **Praefect**           | Управление кластером Gitaly для отказоустойчивого хранения репозиториев. |
+| **Object Storage**     | Хранение артефактов, пакетов, Git LFS и других файлов.                   |
+
+### Компоненты мониторинга
+
+| Компонент               | Назначение                     |
+| ----------------------- | ------------------------------ |
+| **Prometheus**          | Сбор метрик.                   |
+| **Alertmanager**        | Управление оповещениями.       |
+| **Node Exporter**       | Сбор системных метрик сервера. |
+| **Redis Exporter**      | Сбор метрик Redis.             |
+| **PostgreSQL Exporter** | Сбор метрик PostgreSQL.        |
+| **GitLab Exporter**     | Сбор метрик GitLab.            |
+| **Logrotate**           | Ротация файлов журналов.       |
