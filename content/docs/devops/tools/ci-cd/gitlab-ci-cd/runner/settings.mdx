@@ -1,0 +1,38 @@
+---
+title: "Настройка"
+---
+
+```
+/etc/gitlab-runner/config.toml
+```
+
+## Ослабление изоляции контейнеров для доверенного учебного Runner
+
+Стандартный профиль безопасности Docker ограничивает системные вызовы, необходимые RootlessKit для запуска BuildKit.
+
+```bash title="Bash"
+sudo nano /etc/gitlab-runner/config.toml
+```
+
+В существующую секцию `[runners.docker]` добавьте:
+
+```toml title="/etc/gitlab-runner/config.toml"
+[runners.docker]
+  privileged = false
+  security_opt = ["seccomp:unconfined", "apparmor:unconfined"]
+```
+
+Эти параметры ослабляют изоляцию контейнеров.
+Такой вариант подходит для доверенного учебного Runner.
+
+<Callout title='' type='tip'>
+
+В Production рекомендуется ограниченный профиль seccomp.
+
+</Callout>
+
+Перезапустите Runner:
+
+```bash title="Bash"
+sudo gitlab-runner restart
+```
