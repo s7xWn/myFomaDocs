@@ -153,3 +153,20 @@ sudo gitlab-ctl reconfigure
 | **PostgreSQL Exporter** | Сбор метрик PostgreSQL.        |
 | **GitLab Exporter**     | Сбор метрик GitLab.            |
 | **Logrotate**           | Ротация файлов журналов.       |
+
+<div className="hr-decor">✦</div>
+
+## Токены
+
+| Токен                 | Назначение                                                  |
+| --------------------- | ----------------------------------------------------------- |
+| Personal Access Token | Доступ от имени пользователя                                |
+| Project Access Token  | Автоматизация от имени bot-пользователя проекта             |
+| Group Access Token    | Автоматизация в рамках группы                               |
+| Deploy Token          | Доступ к репозиторию, Container Registry и Package Registry |
+| `CI_JOB_TOKEN`        | Временная аутентификация во время выполнения Job            |
+
+`CI_JOB_TOKEN` создаётся автоматически и действует только во время выполнения Job.
+Для межпроектного доступа может потребоваться настройка Job Token Allowlist в целевом проекте.
+
+При выборе токена следует учитывать необходимые permissions, scopes, срок действия и принцип минимальных привилегий.

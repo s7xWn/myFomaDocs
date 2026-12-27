@@ -97,6 +97,38 @@ Job lifecycle (жизненный цикл задачи) — последова�
 | `skipped`   | Пропущена.                  |
 | `manual`    | Ожидает ручного запуска.    |
 
+#### Job находится в статусе `Pending` и долго не запускается. Что делать?
+
+Необходимо последовательно проверить следующие возможные причины.
+
+1. Runner находится в статусе Offline или Paused.
+2. Теги Job и Runner не совпадают.
+3. Runner недоступен для текущего проекта.
+4. Protected Runner не может выполнять задачи из незащищённой ветки.
+5. Достигнут лимит concurrent или limit.
+6. Закончилась квота CI/CD.
+7. Возникли проблемы с сетью, DNS, TLS или токеном Runner.
+
+Команды диагностики на Linux-хосте с установленным Runner.
+
+```bash title="Bash"
+gitlab-runner status
+gitlab-runner list
+gitlab-runner verify
+journalctl -u gitlab-runner -f
+```
+
+Для Kubernetes Executor дополнительно нужно проверить состояние создаваемых Pod.
+
+```bash title="Bash"
+kubectl get pods -n gitlab-runner
+kubectl describe pod <pod-name> -n gitlab-runner
+kubectl get events -n gitlab-runner
+```
+
+Job в статусе `Pending` обычно ожидает назначения Runner.
+Pod в статусе `Pending` может ожидать выделения ресурсов или завершения других операций Kubernetes
+
 <div className="hr-decor">✦</div>
 
 ## Job keywords
