@@ -16,6 +16,7 @@ import {
   Smartphone,
   TabletSmartphone,
   Terminal,
+  Wrench,
 } from "lucide-react";
 
 export default function Layout({ children }: LayoutProps<"/docs">) {
@@ -137,6 +138,16 @@ export default function Layout({ children }: LayoutProps<"/docs">) {
           icon: (
             <div className="flex size-full items-center justify-center">
               <BriefcaseBusiness size={16} />
+            </div>
+          ),
+        },
+        {
+          title: "Моддинг",
+          description: "Minecraft",
+          url: "/docs/modding",
+          icon: (
+            <div className="flex size-full items-center justify-center">
+              <Wrench size={16} />
             </div>
           ),
         },
