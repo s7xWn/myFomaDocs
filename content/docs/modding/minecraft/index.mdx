@@ -2,7 +2,36 @@
 title: "Начало"
 ---
 
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+
 Создавать моды для Minecraft можно как с помощью программирования, так и через визуальные конструкторы.
+
+{/* prettier-ignore */}
+1.  [IDE](./ide.mdx)
+    1. [Minecraft Development](./ide.mdx#minecraft-development)
+2.  [Java JDK](./java-jdk.mdx) 
+    1. IntelliJ IDEA: `File → Project Structure → Project → SDK → Download JDK`
+3.  <Tabs items={["NeoForge"]}>
+      <Tab value="NeoForge">
+
+        [Создание проекта NeoForge](https://neoforged.net/mod-generator/)
+
+        Для первого проекта можешь использовать следующие настройки.
+
+        | Параметр          | Значение       |
+        | ----------------- | -------------- |
+        | Mod Name          | My First Mod   |
+        | Mod ID            | myfirstmod     |
+        | Package Name      | com.myfirstmod |
+        | Minecraft Version | 1.21.1         |
+        | Gradle Plugin     | ModDevGradle   |
+
+        Download Mod Project и распаковать скачанный архив.
+
+      </Tab>
+    </Tabs>
+
+<div className="hr-decor">✦</div>
 
 ## Выбор способа разработки
 
