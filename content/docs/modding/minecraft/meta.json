@@ -1,3 +1,4 @@
 {
-  "title": "Minecraft"
+  "title": "Minecraft",
+  "pages": ["ide", "java-jdk", "...", "--- NeoForge ---", "...neoforge"]
 }
