@@ -1,0 +1,26 @@
+---
+title: "Сборка мода"
+---
+
+## Через терминал
+
+```powershell title="Powershell"
+.\gradlew.bat build
+```
+
+Для полной пересборки:
+
+```powershell title="Powershell"
+.\gradlew.bat clean build
+```
+
+<div className="hr-decor">✦</div>
+
+## IntelliJ IDEA
+
+1. Открыть панель **Gradle** справа.
+2. Раскрыть **Tasks → build**.
+3. Дважды нажми на задачу **build**.
+4. Дождись сообщения `BUILD SUCCESSFUL`.
+
+Готовый `.jar` появится в папке: `build/libs`
