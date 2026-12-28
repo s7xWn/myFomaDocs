@@ -1,3 +1,11 @@
 {
-  "pages": ["files-and-dirs", "text", "monitoring", "processes", "web", "..."]
+  "pages": [
+    "files-and-dirs",
+    "text",
+    "monitoring",
+    "processes",
+    "disk",
+    "web",
+    "..."
+  ]
 }
