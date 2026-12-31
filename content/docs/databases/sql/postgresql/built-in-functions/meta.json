@@ -1,4 +1,4 @@
 {
   "title": "Встроенные функции",
-  "pages": [""]
+  "pages": ["version", "current-database", "current-user"]
 }

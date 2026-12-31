@@ -1,0 +1,19 @@
+---
+title: "current_database()"
+---
+
+`current_database()` — встроенная системная функция PostgreSQL, которая возвращает имя базы данных, к которой установлено текущее подключение.
+
+Тип возвращаемого значения — `name`.
+
+<div className="hr-decor">✦</div>
+
+## Получение имени текущей базы данных
+
+```sql
+SELECT current_database();
+```
+
+Если подключение установлено к базе данных `postgres`, запрос вернёт `postgres`.
+
+[Документация PostgreSQL](https://www.postgresql.org/docs/current/functions-info.html)

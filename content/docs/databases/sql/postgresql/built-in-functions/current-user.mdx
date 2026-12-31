@@ -1,0 +1,22 @@
+---
+title: "current_user"
+---
+
+`current_user` — специальное SQL-выражение, которое возвращает имя текущей действующей роли PostgreSQL, от имени которой проверяются права доступа.
+
+Тип возвращаемого значения — `name`.
+Выражение используется без круглых скобок.
+
+<div className="hr-decor">✦</div>
+
+## Получение имени текущего пользователя
+
+```sql
+SELECT current_user;
+```
+
+Если текущая роль — `postgres`, запрос вернёт `postgres`.
+
+Значение может измениться при выполнении команды `SET ROLE` или функции с атрибутом `SECURITY DEFINER`.
+
+[Документация PostgreSQL](https://www.postgresql.org/docs/current/functions-info.html)

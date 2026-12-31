@@ -1,0 +1,19 @@
+---
+title: "version()"
+---
+
+`version()` — встроенная системная функция PostgreSQL, которая возвращает версию сервера и информацию о его сборке.
+
+Тип возвращаемого значения — `text`.
+
+<div className="hr-decor">✦</div>
+
+## Получение версии PostgreSQL
+
+```sql
+SELECT version();
+```
+
+Запрос вернёт строку с версией PostgreSQL, архитектурой платформы и информацией о компиляторе.
+
+[Документация PostgreSQL](https://www.postgresql.org/docs/current/functions-info.html)
