@@ -1,0 +1,15 @@
+{
+  "pages": [
+    "cli",
+    "crud",
+    "--- ---",
+    "data-types",
+    "constraints",
+    "operators",
+    "syntax",
+    "built-in-functions",
+    "filter-sort",
+    "--- ---",
+    "..."
+  ]
+}
