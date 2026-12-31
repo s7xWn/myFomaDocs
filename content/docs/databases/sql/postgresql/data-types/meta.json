@@ -1,3 +1,4 @@
 {
-  "title": "Типы данных (Data Types)"
+  "title": "Типы данных (Data Types)",
+  "pages": ["bool", "numbers", "strings", "date-time", "uuid", "json", "..."]
 }
