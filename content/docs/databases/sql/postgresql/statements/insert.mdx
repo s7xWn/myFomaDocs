@@ -1,0 +1,25 @@
+---
+title: "Вставка в таблицу"
+---
+
+## `INSERT`
+
+PostgreSQL автоматически присваивает значение столбцу `id`, объявленному как `GENERATED ... AS IDENTITY`, если этот столбец не включён в список вставляемых столбцов.
+
+### Добавление одной записи
+
+```sql title="SQL"
+INSERT INTO table_name (var_name1, var_name2)
+VALUES ('value', 123);
+```
+
+Чтобы PostgreSQL назначил значение `id`, не указывайте этот столбец:
+
+### Добавление нескольких записей
+
+```sql title="SQL"
+INSERT INTO table_name (var_name1, var_name2)
+VALUES
+    ('value', 123),
+    ('another value', 456);
+```

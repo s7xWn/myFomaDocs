@@ -1,0 +1,28 @@
+---
+title: "Удаление из таблицы"
+---
+
+## `DELETE`
+
+Удаляет записи из таблицы.
+
+### Удаление всех записей
+
+```sql title="SQL"
+DELETE FROM table_name;
+```
+
+### Удаление определённой записи
+
+```sql title="SQL"
+DELETE FROM table_name
+WHERE id = 3;
+```
+
+Клиент PostgreSQL сообщает число удалённых строк в результате выполнения команды (например, `DELETE 1`). Чтобы получить значения удалённых строк, добавьте `RETURNING`:
+
+```sql title="SQL"
+DELETE FROM table_name
+WHERE id = 3
+RETURNING id, var_name;
+```

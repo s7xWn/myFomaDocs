@@ -1,4 +1,13 @@
 {
   "title": "Типы данных (Data Types)",
-  "pages": ["bool", "numbers", "strings", "date-time", "uuid", "json", "..."]
+  "pages": [
+    "strict",
+    "bool",
+    "numbers",
+    "strings",
+    "date-time",
+    "uuid",
+    "json",
+    "..."
+  ]
 }
